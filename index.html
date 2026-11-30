@@ -66,7 +66,7 @@ p { color: var(--muted); }
 .button { border: 1px solid transparent; font-weight: 670; font-size: 14px; padding: 11px 16px; border-radius: 12px; line-height: 1.2; }
 .button .ico, .text-action .ico { width: 16px; height: 16px; }
 .button.primary { background: var(--lime); color: #162010; }
-.button.secondary, .rest-buttons button { background: #303931; color: #e6efdf; border: 1px solid #404b40; }
+.button.secondary, .rest-buttons > :is(button,a) { background: #303931; color: #e6efdf; border: 1px solid #404b40; }
 .hero .button { border-radius: 40px; padding-inline: 19px; }
 .text-action { padding: 0 3px; font-size: 13px; color: var(--lime); font-weight: 650; }
 .text-action.on-image { color: #e3eadc; text-decoration: underline; text-decoration-color: #899a83; text-underline-offset: 4px; }
@@ -132,7 +132,16 @@ textarea { resize: vertical; margin: 14px 0 5px; }
 .panel > .card, .page-columns > .card, .main-col > .card, .exercise-card, .plan-days { margin-bottom: 16px; }
 #timer { font-size: 43px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin: 9px 0; }
 .rest-buttons { display: flex; gap: 6px; }
-.rest-buttons button { min-height: 44px; border-radius: 11px; flex: 1; }
+.rest-buttons > :is(button,a) { min-height: 44px; border-radius: 11px; flex: 1; }
+.rest-buttons a { display: grid; place-items: center; text-decoration: none; }
+.rest-lock { width: 100%; margin-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.rest-lock summary, .rest-lock label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); }
+.rest-lock summary { justify-content: space-between; }
+.rest-lock[open] summary .ico { transform: rotate(180deg); }
+.rest-lock ol { margin: 8px 0 2px; padding-left: 20px; }
+.rest-lock li + li { margin-top: 5px; }
+.rest-lock a { color: var(--lime); }
+.rest-lock input { accent-color: var(--lime); width: 18px; height: 18px; }
 .exercise-card { padding: 0; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display:none; }
@@ -193,7 +202,7 @@ dialog::backdrop { background: #050906b8; }
 dialog .section-head { margin-bottom: 14px; }
 #notice { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%,12px); opacity: 0; pointer-events: none; border-radius: 12px; padding: 11px 18px; background: #e4f3d8; color: #132210; z-index: 5; font-size: 14px; line-height: 1.35; max-width: 90vw; width: max-content; transition: opacity .18s, transform .18s; }
 #notice.visible { opacity: 1; transform: translate(-50%,0); }
-@media (hover:hover) { .button:hover,.rest-buttons button:hover,.day-choice:hover { filter: brightness(1.07); } #nav button:not(.active):hover,.text-action:hover { color: white; } }
+@media (hover:hover) { .button:hover,.rest-buttons > :is(button,a):hover,.day-choice:hover { filter: brightness(1.07); } #nav button:not(.active):hover,.text-action:hover { color: white; } }
 @media (max-width: 950px) {
   .mast-inner { padding-inline: 25px; }.mast-date .ico { display: none; }#nav button { padding-inline: 10px; }
   main { padding: 28px 25px 50px; }.overview-grid { grid-template-columns: 1.35fr 1fr; }
@@ -221,7 +230,7 @@ dialog .section-head { margin-bottom: 14px; }
   .metric-head { gap: 5px; }.metric-head h3 { font-size: 14px; }.metric-value { display: block; margin: 7px 0 10px; }.metric-value strong { font-size: 31px; }.metric-value span { display: block; font-size: 12px; }
   .lower-grid { margin-top: 12px; }.exercise-card { padding: 0; }.exercise-body { padding-inline: 12px; }.exercise-card > summary { padding: 14px; }
   .page-columns > .card { margin-bottom: 0; }#food > .card { margin-top:12px; }
-  #train .page-columns { display: flex; flex-direction: column; }.rest-card { order: -1; width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 13px; padding: 12px 14px; }.rest-card .section-head .icon-tile { display: none; }.rest-card h2 { font-size: 15px; }.rest-card #timer { margin: 0; font-size: 21px; }.rest-buttons { margin-left: auto; gap: 4px; }.rest-buttons button { min-height: 40px; min-width: 38px; padding: 4px; font-size: 12px; }.main-col { width: 100%; }
+  #train .page-columns { display: flex; flex-direction: column; }.rest-card { order: -1; width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 13px; padding: 12px 14px; }.rest-card .section-head .icon-tile { display: none; }.rest-card h2 { font-size: 15px; }.rest-card #timer { margin: 0; font-size: 21px; }.rest-buttons { margin-left: auto; gap: 4px; }.rest-buttons > :is(button,a) { min-height: 40px; min-width: 38px; padding: 4px; font-size: 12px; }.main-col { width: 100%; }
   .schedule { grid-template-columns: 1fr; }.plan-days { gap: 10px; }#notice { bottom: calc(79px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 350px) {
@@ -278,7 +287,19 @@ dialog .section-head { margin-bottom: 14px; }
     <h1 id="train-title">Workout log</h1>
     <div class="page-columns"><div class="main-col"><div class="card session-select"><label for="sessionSelect">Workout</label><select id="sessionSelect"><option value="A">Day A · Full-body strength</option><option value="B">Day B · Calisthenics &amp; functional</option><option value="C">Day C · Hypertrophy &amp; athletic</option></select><p class="log-meta">The highlighted row shows your next target. Enter what you actually do, then tick Done.</p></div>
     <div id="workout"></div><button class="button primary finish" id="finishWorkout">Finish &amp; log session <svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></button></div>
-    <aside class="card rest-card"><div class="section-head"><h2>Rest timer</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span></div><div id="timer" role="timer" aria-label="Time remaining">00:00</div><div class="rest-buttons"><button data-rest="60">60s</button><button data-rest="90">90s</button><button data-rest="120">120s</button></div></aside></div>
+    <aside class="card rest-card"><div class="section-head"><h2>Rest timer</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span></div><div id="timer" role="timer" aria-label="Time remaining">00:00</div><div class="rest-buttons" id="restButtons"></div>
+      <details class="rest-lock" id="restLock" hidden>
+        <summary>Lock Screen timer <svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+        <p>Show your rest countdown on the Lock Screen with Apple Clock. Set up the shortcut once on this device.</p>
+        <ol>
+          <li><a href="shortcuts://create-shortcut">Create a shortcut</a> and name it <b>Deadset Rest</b>.</li>
+          <li>Add <b>Get Numbers from Input</b>. Touch and hold its input and choose <b>Shortcut Input</b>.</li>
+          <li>Add <b>Start Timer</b>. Use the number from the first action as the duration, choose <b>seconds</b>, then save.</li>
+        </ol>
+        <label><input type="checkbox" id="useClockTimer"> Use Apple Clock for rest timers</label>
+        <p>Each tap on a duration opens Shortcuts to start a new Clock timer. You can pause or cancel it on the Lock Screen.</p>
+      </details>
+    </aside></div>
   </section>
   <section class="panel" id="food" aria-labelledby="food-title" hidden>
     <h1 id="food-title">Nutrition</h1><div class="page-columns">
@@ -674,6 +695,39 @@ function startRest(seconds) {
   }
   update(); timerInterval=setInterval(update,250);
 }
+function setupRestTimer() {
+  const supportsShortcuts = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const useClock = byId('useClockTimer');
+  function renderPresets() {
+    const openClock = supportsShortcuts && useClock.checked;
+    const controls = [60, 90, 120].map(seconds => {
+      const control = document.createElement(openClock ? 'a' : 'button');
+      if (openClock) {
+        control.href = 'shortcuts://run-shortcut?name=Deadset%20Rest&input=text&text='+seconds;
+        control.setAttribute('aria-label', 'Start '+seconds+' seconds of rest in Apple Clock');
+      } else {
+        control.type = 'button';
+      }
+      control.dataset.rest = seconds;
+      control.textContent = seconds+'s';
+      control.onclick = () => startRest(seconds);
+      return control;
+    });
+    byId('restButtons').replaceChildren(...controls);
+  }
+  if (supportsShortcuts) {
+    byId('restLock').hidden = false;
+    const key = 'deadset_use_clock_timer';
+    try { useClock.checked = localStorage.getItem(key) === '1'; } catch { /* Use the session default. */ }
+    useClock.onchange = () => {
+      renderPresets();
+      try { localStorage.setItem(key, useClock.checked ? '1' : '0'); }
+      catch { notify('Timer preference applies to this visit.'); }
+    };
+  }
+  renderPresets();
+}
 function exportData() {
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -762,7 +816,7 @@ byId('workout').addEventListener('click',e=>{
   else if(sets.length>1) sets.pop();
   refreshExercise(i,true);
 });
-document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
+setupRestTimer();
 byId('finishWorkout').onclick=finishWorkout;
 byId('exportData').onclick=exportData;
 byId('importFile').onchange=e=>importData(e.target.files[0]);
