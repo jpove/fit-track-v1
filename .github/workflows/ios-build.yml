@@ -1,0 +1,23 @@
+name: Build deadset for iPhone
+on:
+  push:
+    branches: [ios/native-rest-timer]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile app and embedded Live Activity for iPhone
+        run: |
+          xcodebuild -project ios/Deadset.xcodeproj -scheme Deadset -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/deadset-device" \
+            CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/deadset-device/Build/Products/Release-iphoneos/Deadset.app"
+          test -x "$app/Deadset"
+          test -x "$app/PlugIns/DeadsetRest.appex/DeadsetRest"
+          cmp index.html "$app/index.html"

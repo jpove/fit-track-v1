@@ -682,24 +682,42 @@ function finishWorkout() {
   drafts.delete(activeDay);
   heroDay=nextDay(); activeDay=heroDay;
   renderHero(); renderHistory(); renderWeek(); renderWorkout();
-  if(timerInterval) { clearInterval(timerInterval); byId('timer').textContent='00:00'; }
+  stopRest();
   navigate('home'); notify('Session logged.');
 }
 let timerInterval;
-function startRest(seconds) {
+const nativeApp=window.webkit?.messageHandlers?.deadset;
+let restRevision=0;
+function stopRest() {
+  restRevision++;
   clearInterval(timerInterval);
-  const finish=Date.now()+seconds*1000;
+  byId('timer').textContent='00:00';
+  if(nativeApp) nativeApp.postMessage({action:'stop'}).catch(()=>notify('Could not dismiss the Lock Screen timer.'));
+}
+function showRestUntil(finish) {
+  clearInterval(timerInterval);
   function update() {
     const remaining=Math.max(0,Math.ceil((finish-Date.now())/1000));
     byId('timer').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
     if(!remaining) { clearInterval(timerInterval); notify('Rest complete.'); }
   }
-  update(); timerInterval=setInterval(update,250);
+  timerInterval=setInterval(update,250); update();
+}
+async function startRest(seconds) {
+  const revision=++restRevision;
+  showRestUntil(Date.now()+seconds*1000);
+  if(!nativeApp) return;
+  try {
+    const result=await nativeApp.postMessage({action:'start',seconds});
+    if(revision!==restRevision) return;
+    showRestUntil(result.end);
+    if(!result.live) notify('Timer running in deadset. Check Live Activities in iPhone Settings.');
+  } catch { if(revision===restRevision) notify('Timer running in deadset. Lock Screen timer unavailable.'); }
 }
 function setupRestTimer() {
   const useClock = byId('useClockTimer');
   function renderPresets() {
-    const openClock = useClock.checked;
+    const openClock = !nativeApp && useClock.checked;
     const controls = [60, 90, 120].map(seconds => {
       const control = document.createElement(openClock ? 'a' : 'button');
       if (openClock) {
@@ -715,6 +733,15 @@ function setupRestTimer() {
     });
     byId('restButtons').replaceChildren(...controls);
   }
+  if(nativeApp) {
+    byId('lock-screen-timer').hidden=true;
+    renderPresets();
+    const revision=restRevision;
+    nativeApp.postMessage({action:'current'}).then(end=>{
+      if(revision===restRevision && end>Date.now()) showRestUntil(end);
+    }).catch(()=>{});
+    return;
+  }
   const key = 'deadset_use_clock_timer';
   try { useClock.checked = localStorage.getItem(key) === '1'; } catch { /* Use the session default. */ }
   useClock.onchange = () => {
@@ -725,6 +752,11 @@ function setupRestTimer() {
   renderPresets();
 }
 function exportData() {
+  if(nativeApp) {
+    nativeApp.postMessage({action:'export',json:JSON.stringify(data,null,2)})
+      .catch(()=>notify('Could not open the backup share sheet.'));
+    return;
+  }
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download='deadset-backup-'+dateKey()+'.json';
@@ -747,7 +779,7 @@ function clearData() {
   const previous=data, wasReadable=storageReadable;
   data=freshState(); storageReadable=true;
   if(!persist()) { data=previous; storageReadable=wasReadable; return; }
-  drafts.clear(); heroDay='A'; activeDay='A'; renderAll(); notify('Tracker cleared.');
+  drafts.clear(); stopRest(); heroDay='A'; activeDay='A'; renderAll(); notify('Tracker cleared.');
 }
 const tabs=['home','train','food','progress','plan'];
 function showTab(id) {
