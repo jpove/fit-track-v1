@@ -7,7 +7,16 @@
       </BuildActionEntry>
     </BuildActionEntries>
   </BuildAction>
-  <TestAction buildConfiguration="Debug" />
+  <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+    <Testables>
+      <TestableReference skipped="NO">
+        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A94A8FE5CCB19BA61C4C0873" BuildableName="DeadsetTests.xctest" BlueprintName="DeadsetTests" ReferencedContainer="container:Deadset.xcodeproj" />
+      </TestableReference>
+    </Testables>
+    <MacroExpansion>
+      <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="7D1043473D55BFA90E8530D3" BuildableName="Deadset.app" BlueprintName="Deadset" ReferencedContainer="container:Deadset.xcodeproj" />
+    </MacroExpansion>
+  </TestAction>
   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" allowLocationSimulation="YES">
     <BuildableProductRunnable runnableDebuggingMode="0">
       <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="7D1043473D55BFA90E8530D3" BuildableName="Deadset.app" BlueprintName="Deadset" ReferencedContainer="container:Deadset.xcodeproj" />

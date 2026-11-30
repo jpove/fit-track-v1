@@ -93,13 +93,32 @@
 		};
 		FBDC4F23F93125BBEEAE800C = {
 			isa = PBXGroup;
-			children = (2E5833D1A39738534FACDC18, 621CF5B892E4B4298EFB7950);
+			children = (2E5833D1A39738534FACDC18, 621CF5B892E4B4298EFB7950, B7480EC88B7F22D0A4757273);
 			name = Products;
 			sourceTree = "<group>";
 		};
+		E05FCB614AB36FDEE72EE1F2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RestIntegrationTests.swift;
+			sourceTree = "<group>";
+		};
+		8B7A6DECC0651D269EA794C7 = {
+			isa = PBXGroup;
+			children = (E05FCB614AB36FDEE72EE1F2);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B7480EC88B7F22D0A4757273 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = DeadsetTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 		DC76E9F0C0006E8F919E0C51 = {
 			isa = PBXGroup;
-			children = (3A2A88DEEFF3D1D23E496597, A51B995684AEC2DD04AF0056, 30CA0773844C68D87A078B8A, 950A39B6C2934BB72F2DEF76, FBDC4F23F93125BBEEAE800C);
+			children = (3A2A88DEEFF3D1D23E496597, A51B995684AEC2DD04AF0056, 30CA0773844C68D87A078B8A, 8B7A6DECC0651D269EA794C7, 950A39B6C2934BB72F2DEF76, FBDC4F23F93125BBEEAE800C);
 			sourceTree = "<group>";
 		};
 		3F9E3E0B01CA8C3D718B5F75 = {
@@ -332,6 +351,75 @@
 			productReference = 621CF5B892E4B4298EFB7950;
 			productType = "com.apple.product-type.app-extension";
 		};
+		6A8BA3A8CF74EB02E90681D2 = {
+			isa = PBXBuildFile;
+			fileRef = E05FCB614AB36FDEE72EE1F2;
+		};
+		7CB9C5DBBDFFE89694C24C30 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (6A8BA3A8CF74EB02E90681D2);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99C7943D90D870A50ADE9160 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3B07A601889A5C98A1E12C74 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 7D1043473D55BFA90E8530D3;
+			remoteInfo = Deadset;
+		};
+		A5CC8802088F5DB9829D610B = {
+			isa = PBXTargetDependency;
+			target = 7D1043473D55BFA90E8530D3;
+			targetProxy = 3B07A601889A5C98A1E12C74;
+		};
+		FCB48D8F88BCDB0ED9FADFD7 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Deadset.app/Deadset";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpove.deadset.tests;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+			};
+			name = Debug;
+		};
+		942EEBBACD6C88CAE7F29B29 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Deadset.app/Deadset";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpove.deadset.tests;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+			};
+			name = Release;
+		};
+		BECB265224D91761C05FDA33 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (FCB48D8F88BCDB0ED9FADFD7, 942EEBBACD6C88CAE7F29B29);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A94A8FE5CCB19BA61C4C0873 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BECB265224D91761C05FDA33;
+			buildPhases = (7CB9C5DBBDFFE89694C24C30, 99C7943D90D870A50ADE9160);
+			buildRules = ();
+			dependencies = (A5CC8802088F5DB9829D610B);
+			name = DeadsetTests;
+			productName = DeadsetTests;
+			productReference = B7480EC88B7F22D0A4757273;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		98F54143AB4E86B28C3AFEE0 = {
 			isa = PBXProject;
 			attributes = {
@@ -348,7 +436,7 @@
 			productRefGroup = FBDC4F23F93125BBEEAE800C;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (7D1043473D55BFA90E8530D3, FF700E0204CA58FE8CBBF19A);
+			targets = (7D1043473D55BFA90E8530D3, FF700E0204CA58FE8CBBF19A, A94A8FE5CCB19BA61C4C0873);
 		};
 	};
 	rootObject = 98F54143AB4E86B28C3AFEE0;
