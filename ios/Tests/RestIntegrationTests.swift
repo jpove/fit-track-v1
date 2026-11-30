@@ -20,6 +20,14 @@ final class RestIntegrationTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(100))
         }
         XCTAssertTrue(ready)
+        let artworkWidth = try await web.callAsyncJavaScript("""
+            const background = getComputedStyle(document.querySelector('.hero'), '::before').backgroundImage
+            const image = new Image()
+            image.src = background.slice(4, -1).replaceAll('"', '')
+            await image.decode()
+            return image.naturalWidth
+            """, arguments: [:], in: nil, contentWorld: .page)
+        XCTAssertEqual(artworkWidth as? Int, 1100)
         let message = "return await window.webkit.messageHandlers.deadset.postMessage({action:'current'})"
         for duration in [60, 90, 120] {
             _ = try await web.evaluateJavaScript("document.querySelector('[data-rest=\"\(duration)\"]').click(); true")
