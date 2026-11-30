@@ -134,9 +134,10 @@ textarea { resize: vertical; margin: 14px 0 5px; }
 .rest-buttons { display: flex; gap: 6px; }
 .rest-buttons > :is(button,a) { min-height: 44px; border-radius: 11px; flex: 1; }
 .rest-buttons a { display: grid; place-items: center; text-decoration: none; }
-.rest-lock { width: 100%; margin-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.rest-lock { width: 100%; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .rest-lock summary, .rest-lock label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); }
-.rest-lock summary { justify-content: space-between; }
+.rest-lock summary { justify-content: space-between; padding: 0 12px; background: var(--inset); border: 1px solid #485246; border-radius: 11px; font-size: 14px; font-weight: 600; }
+.rest-lock[open] summary { margin-bottom: 10px; }
 .rest-lock[open] summary .ico { transform: rotate(180deg); }
 .rest-lock ol { margin: 8px 0 2px; padding-left: 20px; }
 .rest-lock li + li { margin-top: 5px; }
@@ -288,9 +289,9 @@ dialog .section-head { margin-bottom: 14px; }
     <div class="page-columns"><div class="main-col"><div class="card session-select"><label for="sessionSelect">Workout</label><select id="sessionSelect"><option value="A">Day A · Full-body strength</option><option value="B">Day B · Calisthenics &amp; functional</option><option value="C">Day C · Hypertrophy &amp; athletic</option></select><p class="log-meta">The highlighted row shows your next target. Enter what you actually do, then tick Done.</p></div>
     <div id="workout"></div><button class="button primary finish" id="finishWorkout">Finish &amp; log session <svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></button></div>
     <aside class="card rest-card"><div class="section-head"><h2>Rest timer</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span></div><div id="timer" role="timer" aria-label="Time remaining">00:00</div><div class="rest-buttons" id="restButtons"></div>
-      <details class="rest-lock" id="restLock" hidden>
+      <details class="rest-lock" id="lock-screen-timer">
         <summary>Lock Screen timer <svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
-        <p>Show your rest countdown on the Lock Screen with Apple Clock. Set up the shortcut once on this device.</p>
+        <p>On your iPhone or iPad, set up this shortcut once to show your rest countdown in Apple Clock.</p>
         <ol>
           <li><a href="shortcuts://create-shortcut">Create a shortcut</a> and name it <b>Deadset Rest</b>.</li>
           <li>Add <b>Get Numbers from Input</b>. Touch and hold its input and choose <b>Shortcut Input</b>.</li>
@@ -696,11 +697,9 @@ function startRest(seconds) {
   update(); timerInterval=setInterval(update,250);
 }
 function setupRestTimer() {
-  const supportsShortcuts = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const useClock = byId('useClockTimer');
   function renderPresets() {
-    const openClock = supportsShortcuts && useClock.checked;
+    const openClock = useClock.checked;
     const controls = [60, 90, 120].map(seconds => {
       const control = document.createElement(openClock ? 'a' : 'button');
       if (openClock) {
@@ -716,16 +715,13 @@ function setupRestTimer() {
     });
     byId('restButtons').replaceChildren(...controls);
   }
-  if (supportsShortcuts) {
-    byId('restLock').hidden = false;
-    const key = 'deadset_use_clock_timer';
-    try { useClock.checked = localStorage.getItem(key) === '1'; } catch { /* Use the session default. */ }
-    useClock.onchange = () => {
-      renderPresets();
-      try { localStorage.setItem(key, useClock.checked ? '1' : '0'); }
-      catch { notify('Timer preference applies to this visit.'); }
-    };
-  }
+  const key = 'deadset_use_clock_timer';
+  try { useClock.checked = localStorage.getItem(key) === '1'; } catch { /* Use the session default. */ }
+  useClock.onchange = () => {
+    renderPresets();
+    try { localStorage.setItem(key, useClock.checked ? '1' : '0'); }
+    catch { notify('Timer preference applies to this visit.'); }
+  };
   renderPresets();
 }
 function exportData() {
@@ -755,6 +751,8 @@ function clearData() {
 }
 const tabs=['home','train','food','progress','plan'];
 function showTab(id) {
+  const timerSettings = id === 'lock-screen-timer' ? byId(id) : null;
+  if(timerSettings) id='train';
   if(!tabs.includes(id)) id='home';
   document.querySelectorAll('main > .panel').forEach(panel=>{
     panel.hidden=panel.id!==id; panel.classList.toggle('active',!panel.hidden);
@@ -764,7 +762,10 @@ function showTab(id) {
     button.classList.toggle('active',selected);
     if(selected) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
   }
-  window.scrollTo(0,0);
+  if(timerSettings) {
+    timerSettings.open=true;
+    timerSettings.scrollIntoView({block:'center'});
+  } else window.scrollTo(0,0);
 }
 function navigate(tab) {
   if(location.hash==='#'+tab) showTab(tab);
