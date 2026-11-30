@@ -147,12 +147,15 @@ details[open] > summary .turn { transform: rotate(180deg); }
 .set-head { color: var(--muted); font-size: 11px; margin-bottom: 5px; }
 .setrow { margin: 4px 0; }
 .setrow > span { color: var(--muted); font-size: 13px; }
-.setrow input[type=number] { text-align: center; padding: 5px 0; min-width: 0; font-size: 16px; min-height: 40px; border-radius: 8px; appearance:textfield; }
-.setrow input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.setrow input[inputmode] { text-align: center; padding: 5px 0; min-width: 0; font-size: 16px; min-height: 40px; border-radius: 8px; }
 .setrow label { display: grid; place-items: center; min-height: 42px; }
 .settools { display:flex; gap: 16px; flex-wrap: wrap; }
 .coach { background: #252e25; color: #d2ddcf; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 5px; line-height: 1.5; }
 .coach b { display: flex; align-items: center; gap: 7px; color: var(--lime); margin-bottom: 3px; }
+.coach-target { color: var(--text); font-weight: 700; font-size: 16px; margin: 4px 0; }
+.coach-history { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+.setrow.suggested-set > span { color: var(--lime); font-weight: 700; }
+.setrow.suggested-set input[data-field="weight"]::placeholder,.setrow.suggested-set input[data-field="reps"]::placeholder { color: var(--mint); opacity: .8; }
 .coach .ico { width: 15px; height: 15px; }
 .finish,.full { width: 100%; }
 .info-list, .notes-list { margin: 12px 0 0; padding: 0; }
@@ -273,7 +276,7 @@ dialog .section-head { margin-bottom: 14px; }
   </section>
   <section class="panel" id="train" aria-labelledby="train-title" hidden>
     <h1 id="train-title">Workout log</h1>
-    <div class="page-columns"><div class="main-col"><div class="card session-select"><label for="sessionSelect">Workout</label><select id="sessionSelect"><option value="A">Day A · Full-body strength</option><option value="B">Day B · Calisthenics &amp; functional</option><option value="C">Day C · Hypertrophy &amp; athletic</option></select></div>
+    <div class="page-columns"><div class="main-col"><div class="card session-select"><label for="sessionSelect">Workout</label><select id="sessionSelect"><option value="A">Day A · Full-body strength</option><option value="B">Day B · Calisthenics &amp; functional</option><option value="C">Day C · Hypertrophy &amp; athletic</option></select><p class="log-meta">The highlighted row shows your next target. Enter what you actually do, then tick Done.</p></div>
     <div id="workout"></div><button class="button primary finish" id="finishWorkout">Finish &amp; log session <svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></button></div>
     <aside class="card rest-card"><div class="section-head"><h2>Rest timer</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span></div><div id="timer" role="timer" aria-label="Time remaining">00:00</div><div class="rest-buttons"><button data-rest="60">60s</button><button data-rest="90">90s</button><button data-rest="120">120s</button></div></aside></div>
   </section>
@@ -485,49 +488,161 @@ function draftFor(day) {
 }
 function setFields(set,index,exercise) {
   const n=index+1;
-  const field=(key,label,attributes) => `<input type="number" inputmode="${key==='weight'?'decimal':'numeric'}" ${attributes} data-field="${key}" aria-label="${escaped(exercise)}, set ${n}, ${label}" value="${escaped(set[key])}" placeholder="–">`;
-  return `<div class="setrow" data-set="${index}"><span>${n}</span>${field('weight','weight in kilograms','min="0" step="any"')}${field('reps','reps or target units','min="0" step="1"')}${field('rir','reps in reserve','min="0" max="10" step="1"')}<label><input class="setdone" type="checkbox" data-field="done" aria-label="${escaped(exercise)}, set ${n}, done" ${set.done?'checked':''}></label></div>`;
+  const field=(key,label,mode,pattern,title) => `<input type="text" inputmode="${mode}" pattern="${pattern}" title="${title}" autocomplete="off" enterkeyhint="done" data-field="${key}" aria-label="${escaped(exercise)}, set ${n}, ${label}" value="${escaped(set[key])}" placeholder="–">`;
+  const weight=field('weight','weight in kilograms','decimal','[0-9]+([.,][0-9]+)?|[.,][0-9]+','Enter a weight in kg, for example 17.5');
+  const reps=field('reps','reps or target units','numeric','[0-9]*','Enter a whole number');
+  const rir=field('rir','reps in reserve','numeric','0*([0-9]|10)','Enter a whole number from 0 to 10');
+  return `<div class="setrow" data-set="${index}"><span>${n}</span>${weight}${reps}${rir}<label><input class="setdone" type="checkbox" data-field="done" aria-label="${escaped(exercise)}, set ${n}, done" ${set.done?'checked':''}></label></div>`;
 }
-function coachMessage(day,i) {
-  const [name,target]=plans[day][i];
-  const match=target.match(/×\s*(\d+)(?:[–-](\d+))?/);
-  const low=Number(match?.[1]), high=Number(match?.[2] || low);
-  const live=draftFor(day)[i].filter(s=>s.done && +s.reps>0);
-  let previous=[];
-  for(let n=data.sessions.length-1;n>=0;n--) {
-    const s=data.sessions[n];
-    if(s.type!==day) continue;
-    const detail=s.details.find(d=>d.name===name);
-    if(detail) previous=setsOf(detail).filter(z=>z.done && +z.reps>0);
-    if(previous.length) break;
+const targetRir = 2;
+function loggedNumber(value) {
+  if (value === '' || value == null || !Number.isFinite(Number(value)) || Number(value) < 0) return null;
+  return Number(value);
+}
+function completedSet(set) {
+  const reps = loggedNumber(set.reps);
+  return set.done && reps !== null && Number.isInteger(reps);
+}
+function previousWork(day, name) {
+  for (let i = data.sessions.length - 1; i >= 0; i--) {
+    const session = data.sessions[i];
+    if (session.type !== day) continue;
+    const detail = session.details.find(exercise => exercise.name === name);
+    const completed = detail ? setsOf(detail).filter(completedSet) : [];
+    if (completed.length) return completed;
   }
-  const unit= / sec/.test(target)?'seconds':/ m\b/.test(target)?'metres':'reps';
-  const bodyweight=/pull.?ups|chin.?ups|dip|push.?ups|hanging knee|plank/i.test(name);
-  const entries=live.length?live:previous;
-  let message='Log your reps and RIR, then tick a set for live guidance.';
-  if(entries.length) {
-    const recorded=s=>s.rir!=='' && s.rir!=null;
-    if(entries.some(s=>recorded(s) && +s.rir<1)) message='Effort was high. Keep the load steady or reduce it slightly for the next set.';
-    else if(entries.some(s=>+s.reps<low)) message='Below the target range. Try a little more rest or reduce the load slightly.';
-    else if(entries.every(s=>+s.reps>=high && recorded(s) && +s.rir>=2) && entries.length>=3) {
-      message=bodyweight?'Top of the range at 2+ RIR. Next session, try a harder variation or a small amount of added load.':'Top of the range at 2+ RIR. Try a small load increase next session.';
-    } else if(unit==='reps') message='Keep the load steady and aim for one more rep within range, with about 2 reps in reserve.';
-    else message='Build towards the top of the target range with controlled form.';
-  } else if(bodyweight) message='Build reps and control first. Log your sets to get guidance for this movement.';
-  if(previous.length) message+=' Last session: '+previous.map(z=>showSet(z).replace(' ✓','')).join(' / ')+'.';
-  return message;
+  return [];
+}
+function suggestedLoad(weight, direction) {
+  // Equipment varies. Round the estimate, and let the lifter choose the available setting.
+  const step = weight >= 25 ? 2.5 : weight >= 5 ? 0.5 : 0.1;
+  const estimate = weight * (direction > 0 ? 1.05 : 0.92);
+  const rounded = Math.round(estimate / step) * step;
+  if (direction * (rounded - weight) > 0 && rounded > 0) return Number(rounded.toFixed(2));
+  return Number(estimate.toFixed(2)) || weight;
+}
+function exerciseTarget(name, prescription, sets, history) {
+  const [count, low, upper] = prescription.match(/\d+/g).map(Number);
+  const high = upper ?? low;
+  const unit = / sec/.test(prescription) ? 'sec' : / m\b/.test(prescription) ? 'm' : 'reps';
+  const jump = /box jumps/i.test(name);
+  const bodyweight = /pull.?ups|chin.?ups|dips|push.?ups|hanging knee|plank/i.test(name) || jump;
+  // A positive pull-up/dip entry can be added weight or machine assistance.
+  const ambiguousLoad = /pull.?ups|chin.?ups|dips/i.test(name);
+  const index = sets.findIndex(set => !completedSet(set));
+  const upcoming = sets[index];
+  if (upcoming?.done) {
+    return {index, label:'Set '+(index+1)+' needs a result', reason:'Enter the actual '+unit+' for this checked set to update your next target.'};
+  }
+  const current = index < 0 ? sets : sets.slice(0,index);
+  const opening = index === -1 || current.length === 0;
+  const source = index === -1 ? current : opening ? history : current;
+  const last = opening ? source[0] : source.at(-1);
+  const label = index === -1 ? 'Next session · set 1' : 'Set '+(index+1)+' target';
+  const side = /\/ leg/.test(prescription) ? ' per leg' : /\/ side/.test(prescription) ? ' per side' : '';
+  let weight = last ? loggedNumber(last.weight) : null;
+  let reps = low;
+  let loadLabel = '';
+  let reason;
+  const plainBodyweight = bodyweight && !(weight > 0);
+  if (jump) {
+    weight = null;
+    loadLabel = 'Bodyweight';
+    reason = 'Use crisp, controlled landings. Stop the set early if their quality drops.';
+  } else if (!last) {
+    if (plainBodyweight) loadLabel = ambiguousLoad ? 'Your usual variation' : 'Bodyweight';
+    reason = bodyweight ? 'Start with a variation you can control.' : 'Choose a starting load and enter the kg you actually use.';
+    reason += unit === 'reps' ? ' Aim for about 2 reps in reserve.' : ' Log your first set to personalise the next one.';
+  } else {
+    const actual = Number(last.reps);
+    const effort = loggedNumber(last.rir);
+    const rir = effort !== null && effort <= 10 ? effort : null;
+    const earlier = !opening && source.length >= 2 ? source.at(-2) : null;
+    const comparable = earlier && (weight !== null || bodyweight) && (loggedNumber(earlier.weight) ?? (bodyweight ? 0 : null)) === (weight ?? 0);
+    const fell = comparable && Number(earlier.reps) > actual;
+    const readyToProgress = opening && source.length >= count && source.every(set =>
+      loggedNumber(set.weight) === weight && Number(set.reps) >= high &&
+      loggedNumber(set.rir) !== null && Number(set.rir) >= targetRir && Number(set.rir) <= 10);
+    const step = unit === 'reps' ? 1 : 5;
+    const change = rir === null ? 0 : Math.min(1, Math.max(-2, rir - targetRir));
+    const adjustment = unit === 'reps' ? change : Math.sign(change) * step;
+    const estimate = actual + (fell || opening ? Math.min(0,adjustment) : adjustment);
+    reps = Math.min(high, Math.max(low, estimate));
+    const baseline = opening ? 'Last opener' : 'Set '+index;
+    const trend = fell ? ', down from '+earlier.reps+' at the same load' : '';
+    const evidence = baseline+' was '+actual+' '+unit+(rir === null ? ' (RIR unlogged)' : ' at '+rir+' RIR')+trend+'. ';
+    if (plainBodyweight) loadLabel = ambiguousLoad ? 'Your usual variation' : 'Bodyweight';
+    if (estimate < low || actual < low) {
+      reps = low;
+      if (plainBodyweight || ambiguousLoad) {
+        weight = null;
+        loadLabel = 'Easier variation';
+        reason = evidence + (ambiguousLoad ? 'Use more assistance or less added weight.' : 'Choose an easier variation for the next target.');
+      } else if (weight > 0) {
+        weight = suggestedLoad(weight,-1);
+        reason = evidence+'Try the nearest lighter weight. Stop earlier if you reach your target effort.';
+      } else {
+        reason = evidence+'Use a lighter setting and log the kg to get a load target.';
+      }
+    } else if (readyToProgress || (!opening && !fell && actual >= high && rir !== null && rir >= 4)) {
+      reps = low;
+      const why = readyToProgress ? 'All working sets reached the top of the range with reserve.' : evidence.trim();
+      if (plainBodyweight || ambiguousLoad) {
+        weight = null;
+        loadLabel = 'Harder variation';
+        reason = why+' Try a slightly harder variation, or less assistance on assisted sets.';
+      } else if (weight > 0) {
+        weight = suggestedLoad(weight,1);
+        reason = why+' Try a small load increase if available.';
+      } else {
+        reps = high;
+        reason = why+' Record the load to get a weight target.';
+      }
+    } else if (rir === null) {
+      reason = evidence+'Repeat the effort and log RIR to tailor the next target.';
+    } else if (rir < targetRir) {
+      reason = evidence+'Keep the load and stop a little earlier.';
+    } else if (reps > actual) {
+      reason = evidence+'Keep the load and try '+(unit === 'reps' ? 'one more rep.' : 'a little more '+(unit === 'm'?'distance.':'time.'));
+    } else {
+      reason = evidence+(actual >= high ? 'Already at the top of the range. Repeat at this load.' : 'Repeat this target at the same load.');
+    }
+    if (!bodyweight && weight === null && !reason.includes('kg') && !reason.includes('weight target')) reason += ' Log the kg for a load target.';
+  }
+  const loadText = loadLabel || (weight > 0 ? number.format(weight)+' kg' : '');
+  const target = (loadText ? loadText+' × ' : '') + reps+' '+(reps===1 && unit==='reps'?'rep':unit)+side;
+  return {index,label,target,weight:weight > 0 ? weight : null,reps,reason,aimRir:unit === 'reps' && !jump};
 }
 function refreshExercise(i, rows=false) {
-  const sets=draftFor(activeDay)[i];
-  if(rows) byId('sets_'+i).innerHTML=sets.map((s,n)=>setFields(s,n,plans[activeDay][i][0])).join('');
-  byId('coach_'+i).textContent=coachMessage(activeDay,i);
+  const sets = draftFor(activeDay)[i];
+  const [name,prescription] = plans[activeDay][i];
+  const container = byId('sets_'+i);
+  if (rows) container.innerHTML = sets.map((s,n)=>setFields(s,n,name)).join('');
+  const history = previousWork(activeDay,name);
+  const tip = exerciseTarget(name,prescription,sets,history);
+  const heading = byId('coachTarget_'+i);
+  heading.textContent = tip.label + (tip.target ? ' · '+tip.target : '') + (tip.aimRir ? ' · '+targetRir+' RIR' : '');
+  byId('coach_'+i).textContent = tip.reason;
+  const prior = byId('coachHistory_'+i);
+  prior.textContent = history.length ? 'Last session · '+history.map(z=>showSet(z).replace(' ✓','')).join(' / ') : '';
+  prior.hidden = !history.length;
+  for (const row of container.children) {
+    const highlight = Number(row.dataset.set) === tip.index && !!tip.target;
+    row.classList.toggle('suggested-set', highlight);
+    for (const key of ['weight','reps']) {
+      const input = row.querySelector('[data-field="'+key+'"]');
+      input.placeholder = highlight && tip[key] != null ? String(tip[key]) : '–';
+      if (highlight) input.setAttribute('aria-describedby',heading.id);
+      else input.removeAttribute('aria-describedby');
+    }
+  }
   byId('setCount_'+i).textContent=sets.filter(z=>z.done).length+'/'+sets.length;
 }
 function renderWorkout() {
   byId('sessionSelect').value=activeDay;
   byId('workout').innerHTML=plans[activeDay].map(([name,target],i)=>{
     const unit=/sec/.test(target)?'Sec':/ m\b/.test(target)?'Metres':'Reps';
-    return `<details class="card exercise-card" data-exercise="${i}" ${i===0?'open':''}><summary><span class="exercise-num">${String(i+1).padStart(2,'0')}</span><span class="exercise-name">${name}<small>${target}</small></span><span class="tag" id="setCount_${i}"></span>${icon('chevron','turn')}</summary><div class="exercise-body"><div class="set-head" aria-hidden="true"><span>Set</span><span>kg</span><span>${unit}</span><span>RIR</span><span>Done</span></div><div id="sets_${i}"></div><div class="settools"><button class="text-action" data-change="add">${icon('plus')} Add set</button><button class="text-action subdued" data-change="remove">${icon('minus')} Remove last</button></div><div class="coach"><b>${icon('spark')} Overload coach</b><span id="coach_${i}"></span></div></div></details>`;
+    return `<details class="card exercise-card" data-exercise="${i}" ${i===0?'open':''}><summary><span class="exercise-num">${String(i+1).padStart(2,'0')}</span><span class="exercise-name">${name}<small>${target}</small></span><span class="tag" id="setCount_${i}"></span>${icon('chevron','turn')}</summary><div class="exercise-body"><div class="set-head" aria-hidden="true"><span>Set</span><span>kg</span><span>${unit}</span><span>RIR</span><span>Done</span></div><div id="sets_${i}"></div><div class="settools"><button class="text-action" data-change="add">${icon('plus')} Add set</button><button class="text-action subdued" data-change="remove">${icon('minus')} Remove last</button></div><div class="coach"><b>${icon('spark')} Overload coach</b><div class="coach-target" id="coachTarget_${i}" aria-live="polite"></div><span id="coach_${i}"></span><small class="coach-history" id="coachHistory_${i}" hidden></small></div></div></details>`;
   }).join('');
   plans[activeDay].forEach((_,i)=>refreshExercise(i,true));
 }
@@ -637,7 +752,7 @@ byId('workout').addEventListener('input',e=>{
   if(!input) return;
   const i=Number(input.closest('[data-exercise]').dataset.exercise);
   const set=draftFor(activeDay)[i][Number(input.closest('[data-set]').dataset.set)];
-  set[input.dataset.field]=input.type==='checkbox'?input.checked:input.value;
+  set[input.dataset.field]=input.type==='checkbox'?input.checked:input.value.replace(',','.');
   refreshExercise(i);
 });
 byId('workout').addEventListener('click',e=>{
