@@ -28,16 +28,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
 .ico { width: 20px; height: 20px; flex: none; display: inline-block; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 [hidden] { display: none !important; }
 .launch-intro {
+  --first-hit: 180ms; --beat: 320ms; --fade-time: 350ms;
+  --second-hit: calc(var(--first-hit) + var(--beat));
+  --third-hit: calc(var(--second-hit) + var(--beat));
   position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; margin: 0; padding: 0;
   display: grid; place-items: center; overflow: hidden; touch-action: manipulation;
   background: radial-gradient(ellipse at 50% 44%, #203528 0%, #121b15 37%, var(--bg) 72%);
-  color: var(--lime); animation: intro-exit 350ms ease-in 9650ms both;
+  color: var(--lime); animation: intro-exit var(--fade-time) ease-in calc(var(--third-hit) + 4s - var(--fade-time)) both;
 }
 .intro-lockup { display: grid; justify-items: center; gap: 17px; }
 .intro-plates {
-  --first-hit: 1560ms; --beat: 320ms; --fall-time: 180ms;
-  --second-hit: calc(var(--first-hit) + var(--beat));
-  --third-hit: calc(var(--second-hit) + var(--beat));
+  --fall-time: var(--first-hit);
   position: relative; display: block; width: 118px; height: 74px; transform-origin: center bottom;
   animation: intro-impact 190ms ease-out var(--first-hit), intro-impact 190ms ease-out var(--second-hit),
     intro-impact 190ms ease-out var(--third-hit);
@@ -342,7 +343,7 @@ dialog .section-head { margin-bottom: 14px; }
     clearTimeout(timeout);
     listeners.abort();
   }
-  const timeout = setTimeout(dismiss, 10300);
+  const timeout = setTimeout(dismiss, 5120);
   intro.addEventListener('click', dismiss, options);
   intro.addEventListener('animationend', event => { if (event.target === intro) dismiss(); }, options);
   window.addEventListener('keydown', event => {
