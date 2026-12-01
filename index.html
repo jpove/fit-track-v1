@@ -41,10 +41,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
   border: 1px solid var(--rim); box-shadow: 0 5px 0 var(--edge), 0 6px 0 #101a13;
   background: radial-gradient(ellipse at center, #15261a 0% 13%, var(--rim) 14% 16%,
     var(--face) 17% 48%, var(--rim) 49% 51%, var(--face) 52% 62%, var(--rim) 63% 65%, var(--face) 66%);
-  animation: intro-plate 400ms cubic-bezier(.2,.75,.25,1) both;
+  animation: intro-plate 2s cubic-bezier(.35,.05,.72,1) both;
 }
-.intro-plates i:nth-child(2) { --face: #86b09a; --edge: #477158; --rim: #a8cbb2; bottom: 17px; animation-delay: 95ms; }
-.intro-plates i:nth-child(3) { --face: #d5f78a; --edge: #84a652; --rim: #a7c671; bottom: 29px; animation-delay: 190ms; }
+.intro-plates i:nth-child(2) { --face: #86b09a; --edge: #477158; --rim: #a8cbb2; bottom: 17px; animation-delay: 2.15s; }
+.intro-plates i:nth-child(3) { --face: #d5f78a; --edge: #84a652; --rim: #a7c671; bottom: 29px; animation-delay: 4.3s; }
 .intro-wordmark {
   padding-right: .07em; color: var(--lime); font-size: clamp(58px, 12vw, 88px);
   font-weight: 800; line-height: 1; letter-spacing: -.065em;
@@ -57,7 +57,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
 }
 .intro-skip span { color: var(--lime); }
 @keyframes intro-plate {
-  from { opacity: 0; transform: translateY(-16px) rotate(-9deg); }
+  from { opacity: 0; transform: translateY(clamp(-112px, -14vh, -40px)) rotate(-7deg); }
+  14% { opacity: 1; }
+  78% { transform: none; animation-timing-function: ease-out; }
+  89% { transform: translateY(-3px) rotate(.7deg); animation-timing-function: ease-in; }
   to { opacity: 1; transform: none; }
 }
 @keyframes intro-word { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
