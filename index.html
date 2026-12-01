@@ -31,7 +31,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
   position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; margin: 0; padding: 0;
   display: grid; place-items: center; overflow: hidden; touch-action: manipulation;
   background: radial-gradient(ellipse at 50% 44%, #203528 0%, #121b15 37%, var(--bg) 72%);
-  color: var(--lime); animation: intro-exit 350ms ease-in 2650ms both;
+  color: var(--lime); animation: intro-exit 350ms ease-in 9650ms both;
 }
 .intro-lockup { display: grid; justify-items: center; gap: 17px; }
 .intro-plates { position: relative; display: block; width: 118px; height: 74px; }
@@ -305,7 +305,7 @@ dialog .section-head { margin-bottom: 14px; }
     clearTimeout(timeout);
     listeners.abort();
   }
-  const timeout = setTimeout(dismiss, 3300);
+  const timeout = setTimeout(dismiss, 10300);
   intro.addEventListener('click', dismiss, options);
   intro.addEventListener('animationend', event => { if (event.target === intro) dismiss(); }, options);
   window.addEventListener('keydown', event => {
