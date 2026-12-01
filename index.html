@@ -34,17 +34,35 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
   color: var(--lime); animation: intro-exit 350ms ease-in 9650ms both;
 }
 .intro-lockup { display: grid; justify-items: center; gap: 17px; }
-.intro-plates { position: relative; display: block; width: 118px; height: 74px; }
+.intro-plates {
+  --first-hit: 1560ms; --second-hit: 3710ms; --third-hit: 5860ms; --fall-time: 360ms;
+  position: relative; display: block; width: 118px; height: 74px; transform-origin: center bottom;
+  animation: intro-impact 190ms ease-out var(--first-hit), intro-impact 190ms ease-out var(--second-hit),
+    intro-impact 190ms ease-out var(--third-hit);
+}
 .intro-plates i {
   --face: #42634e; --edge: #253e2e; --rim: #7f9d82;
   position: absolute; left: 4px; bottom: 5px; width: 110px; height: 38px; border-radius: 50%;
   border: 1px solid var(--rim); box-shadow: 0 5px 0 var(--edge), 0 6px 0 #101a13;
   background: radial-gradient(ellipse at center, #15261a 0% 13%, var(--rim) 14% 16%,
     var(--face) 17% 48%, var(--rim) 49% 51%, var(--face) 52% 62%, var(--rim) 63% 65%, var(--face) 66%);
-  animation: intro-plate 2s cubic-bezier(.35,.05,.72,1) both;
+  --hit: var(--first-hit);
+  animation: intro-plate var(--fall-time) cubic-bezier(.55,0,1,.55) calc(var(--hit) - var(--fall-time)) both;
 }
-.intro-plates i:nth-child(2) { --face: #86b09a; --edge: #477158; --rim: #a8cbb2; bottom: 17px; animation-delay: 2.15s; }
-.intro-plates i:nth-child(3) { --face: #d5f78a; --edge: #84a652; --rim: #a7c671; bottom: 29px; animation-delay: 4.3s; }
+.intro-plates i:nth-child(2) { --face: #86b09a; --edge: #477158; --rim: #a8cbb2; --hit: var(--second-hit); bottom: 17px; }
+.intro-plates i:nth-child(3) { --face: #d5f78a; --edge: #84a652; --rim: #a7c671; --hit: var(--third-hit); bottom: 29px; }
+.intro-plates b {
+  position: absolute; left: 97%; top: 57%; width: 12px; height: 2px; border-radius: 50%;
+  background: #ffe3a0; box-shadow: 0 0 4px #ffb750; pointer-events: none;
+  animation: intro-spark 380ms ease-out var(--hit) both;
+}
+.intro-plates b:nth-child(-n+3) { left: 2%; }
+.intro-plates b:nth-child(1) { --dx: -49px; --dy: -30px; --angle: 32deg; }
+.intro-plates b:nth-child(2) { --dx: -65px; --dy: -6px; --angle: 5deg; width: 16px; }
+.intro-plates b:nth-child(3) { --dx: -32px; --dy: 10px; --angle: -17deg; width: 7px; }
+.intro-plates b:nth-child(4) { --dx: 45px; --dy: -33px; --angle: -36deg; }
+.intro-plates b:nth-child(5) { --dx: 60px; --dy: -10px; --angle: -10deg; width: 15px; }
+.intro-plates b:nth-child(6) { --dx: 37px; --dy: 9px; --angle: 14deg; width: 8px; }
 .intro-wordmark {
   padding-right: .07em; color: var(--lime); font-size: clamp(58px, 12vw, 88px);
   font-weight: 800; line-height: 1; letter-spacing: -.065em;
@@ -57,11 +75,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
 }
 .intro-skip span { color: var(--lime); }
 @keyframes intro-plate {
-  from { opacity: 0; transform: translateY(clamp(-112px, -14vh, -40px)) rotate(-7deg); }
-  14% { opacity: 1; }
-  78% { transform: none; animation-timing-function: ease-out; }
-  89% { transform: translateY(-3px) rotate(.7deg); animation-timing-function: ease-in; }
+  from { opacity: 0; transform: translateY(clamp(-160px, -20vh, -56px)) rotate(-4deg); }
+  12% { opacity: 1; }
   to { opacity: 1; transform: none; }
+}
+@keyframes intro-impact {
+  0%, 100% { transform: none; }
+  15% { transform: translateY(4px) scale(1.025,.96); }
+  46% { transform: translate(-1px,-2px); }
+  73% { transform: translate(1px,1px); }
+}
+@keyframes intro-spark {
+  from { opacity: 0; transform: translate(-50%,0) rotate(var(--angle)); }
+  9%, 48% { opacity: 1; }
+  to { opacity: 0; transform: translate(calc(var(--dx) - 50%),var(--dy)) rotate(var(--angle)) scaleX(.35); }
 }
 @keyframes intro-word { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @keyframes intro-exit { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
@@ -282,7 +309,11 @@ dialog .section-head { margin-bottom: 14px; }
 <body>
 <button type="button" id="launchIntro" class="launch-intro" aria-label="Skip deadset intro" hidden>
   <span class="intro-lockup" aria-hidden="true">
-    <span class="intro-plates"><i></i><i></i><i></i></span>
+    <span class="intro-plates">
+      <i><b></b><b></b><b></b><b></b><b></b><b></b></i>
+      <i><b></b><b></b><b></b><b></b><b></b><b></b></i>
+      <i><b></b><b></b><b></b><b></b><b></b><b></b></i>
+    </span>
     <span class="intro-wordmark">deadset</span>
   </span>
   <span class="intro-skip" aria-hidden="true">Skip intro <span>→</span></span>
