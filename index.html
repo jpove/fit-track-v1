@@ -440,7 +440,7 @@ dialog .section-head { margin-bottom: 14px; }
   <section class="panel" id="plan" aria-labelledby="plan-title" hidden>
     <h1 id="plan-title">Training plan</h1>
     <article class="card"><div class="section-head"><h2>Weekly schedule</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span></div><div id="schedule" class="schedule"></div><p>Your schedule is flexible. Choose any workout day when you train.</p></article>
-    <article class="card"><div class="section-head"><h2>Your programme</h2></div><label for="programGoal">Training goal (defaults for new exercises)</label><select id="programGoal"><option value="muscle">Muscle growth</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option><option value="general">General fitness</option></select><p class="log-meta">Edit your plan for future sessions. In Train, changes can apply to today only.</p><button class="button secondary full" id="createDay">+ Create workout day</button><button class="text-action" id="loadStarter">Load original hybrid starter plan</button></article><div id="planDays" class="plan-days"></div>
+    <article class="card"><div class="section-head"><h2>Your programme</h2></div><p>Build your own schedule or load the original hybrid starter. Choose a goal to set default rep ranges for new movements.</p><label for="programGoal">Training goal (defaults for new exercises)</label><select id="programGoal"><option value="muscle">Muscle growth</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option><option value="general">General fitness</option></select><p class="log-meta">Edit your plan for future sessions. In Train, changes can apply to today only.</p><button class="button secondary full" id="createDay">+ Create workout day</button><button class="text-action" id="loadStarter">Load original hybrid starter plan</button></article><div id="planDays" class="plan-days"></div>
     <article class="card"><h2>Progression</h2><ul class="notes-list"><li>Initially leave 2–3 reps in reserve on most sets.</li><li>When you hit the top of the rep range on all sets with good form, increase the load slightly.</li><li>For bodyweight moves, progress reps, control or difficulty.</li><li>Rest 2–3 minutes on compound lifts and 60–120 seconds on accessories.</li><li>Keep steps consistent and adjust nutrition after 2–3 weeks of trend data.</li></ul></article>
   </section>
 </main>
@@ -512,7 +512,7 @@ function blankProgram(){return {goal:'muscle',days:[{id:'A',title:'My first work
 function legacyProgram(){return {goal:'muscle',days:Object.keys(legacyDayInfo).map(id=>({id,title:legacyDayInfo[id].title,weekday:legacyDayInfo[id].weekday,exercises:clone(legacyPlans[id])})),custom:[]};}
 const modes = ['load','body','assist','time','distance','cardio','legacy'];
 function validProgram(p){
- return validRecord(p)&&['muscle','strength','endurance','general'].includes(p.goal)&&Array.isArray(p.days)&&p.days.length>0&&p.days.length<=100&&new Set(p.days.map(d=>d.id)).size===p.days.length&&p.days.every(d=>validRecord(d)&&typeof d.id==='string'&&/^[A-Za-z0-9_-]+$/.test(d.id)&&typeof d.title==='string'&&typeof d.weekday==='string'&&Array.isArray(d.exercises)&&d.exercises.every(e=>Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='string'&&/^\d+ × \d+(?:–\d+)?(?: (?:sec|m|min))?(?: \/ (?:leg|side))?(?: \(if confident\))?$/.test(e[1])&&(!e[2]||modes.includes(e[2]))))&&Array.isArray(p.custom)&&p.custom.every(e=>validRecord(e)&&typeof e.name==='string'&&modes.includes(e.mode)&&typeof e.muscle==='string'&&typeof e.equipment==='string');
+ return validRecord(p)&&['muscle','strength','endurance','general'].includes(p.goal)&&Array.isArray(p.days)&&p.days.length>0&&p.days.length<=100&&new Set(p.days.map(d=>d.id)).size===p.days.length&&p.days.every(d=>validRecord(d)&&typeof d.id==='string'&&/^[A-Za-z0-9_-]+$/.test(d.id)&&typeof d.title==='string'&&typeof d.weekday==='string'&&Array.isArray(d.exercises)&&d.exercises.every(e=>Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='string'&&Number(e[1].match(/^\d+/)?.[0])>=1&&Number(e[1].match(/^\d+/)?.[0])<=20&&/^\d+ × \d+(?:–\d+)?(?: (?:sec|m|min))?(?: \/ (?:leg|side))?(?: \(if confident\))?$/.test(e[1])&&(!e[2]||modes.includes(e[2]))))&&Array.isArray(p.custom)&&p.custom.every(e=>validRecord(e)&&typeof e.name==='string'&&modes.includes(e.mode)&&typeof e.muscle==='string'&&typeof e.equipment==='string');
 }
 function allExercises(){return [...uniqueLibrary,...data.program.custom];}
 function exerciseMode(name,prescription,mode){
@@ -663,10 +663,10 @@ function setsOf(detail) {
   if (Array.isArray(detail.sets)) return detail.sets;
   return (detail.done || detail.reps || detail.weight) ? [detail] : [];
 }
-function showSet(set) {
-  const weight = set.weight!=='' && set.weight!=null && +set.weight!==0 ? set.weight+' kg' : 'BW';
+function showSet(set,mode='load') {
+  const weight = set.weight!=='' && set.weight!=null && +set.weight!==0 ? set.weight+' kg'+(mode==='assist'?' assist':'') : mode==='assist'?'Assistance unlogged':mode==='load'?'Load unlogged':'BW';
   const effort = set.rir!=='' && set.rir!=null ? ' · '+set.rir+' RIR' : '';
-  return `${weight} × ${set.reps || '—'}${effort}${set.done?' ✓':''}`;
+  return `${['time','cardio'].includes(mode)?'':weight+' × '}${set.reps || '—'}${mode==='time'?' sec':mode==='distance'?' m':mode==='cardio'?' min':''}${effort}${set.done?' ✓':''}`;
 }
 function renderHistory() {
   const latest = data.weights.at(-1)?.w;
@@ -677,7 +677,7 @@ function renderHistory() {
   byId('sessionsStat').textContent=data.sessions.length+' '+(data.sessions.length===1?'session':'sessions');
   byId('trainingHistory').innerHTML=[...data.sessions].reverse().map(s=>{
     const logged=s.details.filter(d=>setsOf(d).length);
-    const details=logged.map(d=>`<li><b>${escaped(d.name)}</b>${setsOf(d).map((set,i)=>`<span>Set ${i+1} · ${escaped(showSet(set))}</span>`).join('')}</li>`).join('');
+    const details=logged.map(d=>`<li><b>${escaped(d.name)}</b>${setsOf(d).map((set,i)=>`<span>Set ${i+1} · ${escaped(showSet(set,d.mode||exerciseMode(d.name,'3 × 8–12')))}</span>`).join('')}</li>`).join('');
     return `<details class="history-entry"><summary><span>${escaped(s.title||'Day '+s.type)} · ${escaped(shortDate(s.date,true))}<small class="log-meta" style="display:block">${logged.length} of ${s.details.length} exercises logged</small></span>${icon('chevron','turn')}</summary>${details?'<ul class="info-list">'+details+'</ul>':'<p class="empty">No sets recorded.</p>'}</details>`;
   }).join('') || '<p class="empty">Your saved sessions will appear here.</p>';
 }
@@ -770,7 +770,7 @@ function exerciseTarget(name, prescription, sets, history, mode) {
     const actual=last?loggedNumber(last.reps):null;
     const effort=last?loggedNumber(last.rir):null;
     reps=actual===null?low:Math.max(low,Math.min(high,actual));
-    const ready=opening&&source.length>=count&&source.every(z=>Number(z.reps)>=high&&loggedNumber(z.rir)!==null&&Number(z.rir)>=targetRir);
+    const ready=opening&&source.length>=count&&source.every(z=>Number(z.reps)>=high&&loggedNumber(z.rir)!==null&&Number(z.rir)>=targetRir&&loggedNumber(z.weight)===weight);
     if(mode==='assist'){
       if(weight===null)reason='Choose a manageable assistance setting; more kg means more assistance.';
       else if(actual<low){weight=suggestedLoad(weight,1);reason='Try slightly more assistance if available.';}
@@ -864,7 +864,7 @@ function refreshExercise(i, rows=false) {
   heading.textContent = tip.label + (tip.target ? ' · '+tip.target : '') + (tip.aimRir ? ' · '+targetRir+' RIR' : '');
   byId('coach_'+i).textContent = tip.reason;
   const prior = byId('coachHistory_'+i);
-  prior.textContent = history.length ? 'Last session · '+history.map(z=>showSet(z).replace(' ✓','')).join(' / ') : '';
+  prior.textContent = history.length ? 'Last session · '+history.map(z=>showSet(z,mode).replace(' ✓','')).join(' / ') : '';
   prior.hidden = !history.length;
   for (const row of container.children) {
     const highlight = Number(row.dataset.set) === tip.index && !!tip.target;
@@ -884,7 +884,7 @@ function renderWorkout() {
     const mode=exerciseMode(name,target,storedMode);
     const unit=mode==='time'?'Sec':mode==='distance'?'Metres':mode==='cardio'?'Min':'Reps';
     return `<details class="card exercise-card" data-exercise="${i}" ${i===0?'open':''}><summary><span class="exercise-num">${String(i+1).padStart(2,'0')}</span><span class="exercise-name">${escaped(name)}<small>${escaped(target)}</small></span><span class="tag" id="setCount_${i}"></span>${icon('chevron','turn')}</summary><div class="exercise-body"><div class="set-head" aria-hidden="true"><span>Set</span><span>${mode==='assist'?'Assist kg':'kg'}</span><span>${unit}</span><span>RIR</span><span>Done</span></div><div id="sets_${i}"></div><div class="settools"><button class="text-action" data-change="add">${icon('plus')} Add set</button><button class="text-action subdued" data-change="remove">${icon('minus')} Remove last</button><button class="text-action danger" data-change="exercise">Remove exercise today</button></div><div class="coach"><b>${icon('spark')} Overload coach</b><div class="coach-target" id="coachTarget_${i}" aria-live="polite"></div><span id="coach_${i}"></span><small class="coach-history" id="coachHistory_${i}" hidden></small></div></div></details>`;
-  }).join('');
+  }).join('')||'<article class="card"><h2>Build your workout</h2><p>Choose a movement from the exercise library below. Add it for today only, or save it to your programme.</p></article>';
   workoutPlan(activeDay).forEach((_,i)=>refreshExercise(i,true));
 }
 function startDay(day) {
