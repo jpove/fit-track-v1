@@ -124,6 +124,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
  body:has(#train:not([hidden])) #notice { bottom:calc(174px + env(safe-area-inset-bottom)); }
 }
 .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.summary-metric{padding:12px;background:#252e25;border-radius:12px}.summary-metric strong{display:block;color:var(--lime);font-size:24px}.summary-metric span{font-size:12px;color:var(--muted)}
+#profileForm label{display:block;margin:10px 0} #profileForm select,#profileForm input{width:100%}
 @media (prefers-reduced-motion: reduce) { .launch-intro { display: none; animation: none; } }
 .mast { border-bottom: 1px solid #282e29; }
 .mast-inner { max-width: 1248px; margin: auto; padding: 18px 42px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
@@ -409,8 +410,8 @@ dialog .section-head { margin-bottom: 14px; }
     </div>
     <div class="section-head targets-head"><h2>Today’s targets</h2><button class="text-action" id="editIntake">Log intake <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
     <div class="targets-grid">
-      <article class="metric peach"><div class="metric-head"><span class="metric-icon"><svg class="ico" aria-hidden="true"><use href="#i-flame"></use></svg></span><h3>Calories</h3></div><div class="metric-value"><strong id="calDisplay">0</strong><span>/ 2,800 kcal</span></div><div class="meter" role="meter" aria-label="Calories" aria-valuemin="0" aria-valuemax="2800" id="calMeter"><i id="calBar"></i></div></article>
-      <article class="metric mint"><div class="metric-head"><span class="metric-icon"><svg class="ico" aria-hidden="true"><use href="#i-protein"></use></svg></span><h3>Protein</h3></div><div class="metric-value"><strong id="proDisplay">0</strong><span>/ 180 g</span></div><div class="meter" role="meter" aria-label="Protein" aria-valuemin="0" aria-valuemax="180" id="proMeter"><i id="proBar"></i></div></article>
+      <article class="metric peach"><div class="metric-head"><span class="metric-icon"><svg class="ico" aria-hidden="true"><use href="#i-flame"></use></svg></span><h3>Calories</h3></div><div class="metric-value"><strong id="calDisplay">0</strong><span id="calGoalLabel">/ 2,800 kcal</span></div><div class="meter" role="meter" aria-label="Calories" aria-valuemin="0" aria-valuemax="2800" id="calMeter"><i id="calBar"></i></div></article>
+      <article class="metric mint"><div class="metric-head"><span class="metric-icon"><svg class="ico" aria-hidden="true"><use href="#i-protein"></use></svg></span><h3>Protein</h3></div><div class="metric-value"><strong id="proDisplay">0</strong><span id="proGoalLabel">/ 180 g</span></div><div class="meter" role="meter" aria-label="Protein" aria-valuemin="0" aria-valuemax="180" id="proMeter"><i id="proBar"></i></div></article>
     </div>
     <div class="lower-grid">
       <article class="card"><div class="section-head"><h2>Daily habits</h2><span class="tag" id="habitCount"></span></div><div id="habits"></div><button class="text-action subdued" id="resetHabits"><svg class="ico" aria-hidden="true"><use href="#i-reset"></use></svg> Reset checklist</button></article>
@@ -426,7 +427,7 @@ dialog .section-head { margin-bottom: 14px; }
   <section class="panel" id="food" aria-labelledby="food-title" hidden>
     <h1 id="food-title">Nutrition</h1><div class="page-columns">
     <article class="card"><div class="section-head"><h2>Daily intake</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-food"></use></svg></span></div>
-    <p class="form-hint">Daily targets of 2,800 kcal and 180 g protein.</p><form id="foodForm"><div class="field-grid">
+    <p class="form-hint" id="nutritionTargets"></p><form id="foodForm"><div class="field-grid">
     <label>Calories <span>kcal</span><input id="foodCal" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
     <label>Protein <span>g</span><input id="foodPro" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
     <label>Carbs <span>g</span><input id="foodCarb" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
@@ -434,7 +435,7 @@ dialog .section-head { margin-bottom: 14px; }
     </div><button class="button primary">Save intake <svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></button></form></article>
     <article class="card"><div class="section-head"><h2>Meal ideas</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-food"></use></svg></span></div><ul class="info-list meals">
     <li><b>Breakfast</b><span>Oats, Greek yoghurt, banana and peanut butter</span></li><li><b>Lunch</b><span>Chicken, rice, vegetables and olive oil</span></li><li><b>Snack</b><span>Whey shake, bagel and fruit</span></li><li><b>Dinner</b><span>Lean beef pasta and vegetables</span></li><li><b>Optional</b><span>Cottage cheese and berries</span></li></ul></article></div>
-    <article class="card"><h2>Nutrition guidance</h2><p>Use 2,800 kcal and 180 g protein as a starting point. Follow your average bodyweight for 2–3 weeks before adjusting intake by roughly 150–200 kcal.</p></article>
+    <article class="card"><h2>Nutrition guidance</h2><p>Set your own daily targets in your training profile. Use your average bodyweight, training performance and recovery to assess whether those targets suit you.</p></article>
   </section>
   <section class="panel" id="progress" aria-labelledby="progress-title" hidden>
     <h1 id="progress-title">Your progress</h1><div class="progress-grid">
@@ -445,7 +446,7 @@ dialog .section-head { margin-bottom: 14px; }
     </div>
   </section>
   <section class="panel" id="plan" aria-labelledby="plan-title" hidden>
-    <h1 id="plan-title">Training plan</h1>
+    <h1 id="plan-title">Training plan</h1><article class="card"><div class="section-head"><h2>Your training profile</h2><button id="editProfile" class="text-action">Edit profile</button></div><p id="profileSummary" class="log-meta"></p></article>
     <article class="card"><div class="section-head"><h2>Weekly schedule</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span></div><div id="schedule" class="schedule"></div><p>Your schedule is flexible. Choose any workout day when you train.</p></article>
     <article class="card"><div class="section-head"><h2>Your programme</h2></div><p>Build your own schedule or load the original hybrid starter. Choose a goal to set default rep ranges for new movements.</p><label for="programGoal">Training goal (defaults for new exercises)</label><select id="programGoal"><option value="muscle">Muscle growth</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option><option value="general">General fitness</option></select><p class="log-meta">Each workout day has its own saved exercise list. Build your days here, then select the named workout in Train. One-off changes in Train won't change the split.</p><div class="plan-day-actions" style="display:grid;gap:8px;margin-top:12px"><button class="button primary full" id="createDay">+ Create workout day</button><button class="button secondary full" id="browseSplits">Browse suggested splits</button></div></article><div id="planDays" class="plan-days"></div>
     <article class="card"><h2>Progression</h2><ul class="notes-list"><li>Initially leave 2–3 reps in reserve on most sets.</li><li>When you hit the top of the rep range on all sets with good form, increase the load slightly.</li><li>For bodyweight moves, progress reps, control or difficulty.</li><li>Rest 2–3 minutes on compound lifts and 60–120 seconds on accessories.</li><li>Keep steps consistent and adjust nutrition after 2–3 weeks of trend data.</li></ul></article>
@@ -456,7 +457,8 @@ dialog .section-head { margin-bottom: 14px; }
 <dialog id="exerciseDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="exerciseDialogTitle">Add exercise</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><label>Search movements<input type="search" id="exerciseSearch" placeholder="Name, muscle or equipment"></label><label>Muscle group<select id="exerciseFilter"><option>All</option><option>Chest</option><option>Back</option><option>Legs</option><option>Shoulders</option><option>Arms</option><option>Core</option><option>Full body</option><option>Cardio</option><option>Mobility</option></select></label><p id="exerciseResultsCount" class="log-meta"></p><div id="exerciseResults" style="max-height:220px;overflow:auto"></div><button type="button" class="text-action" id="customExercise">+ Create custom movement</button><form id="exerciseForm" hidden><label>Movement name<input id="exerciseName" required maxlength="100"></label><label>Tracking type<select id="exerciseMode"><option value="load">Weight & reps</option><option value="body">Bodyweight reps</option><option value="assist">Assistance kg & reps</option><option value="time">Hold (seconds)</option><option value="distance">Carry (metres & kg)</option><option value="cardio">Cardio (minutes)</option></select></label><div class="field-grid"><label>Sets<input type="number" id="exerciseSets" min="1" max="20" required inputmode="numeric" enterkeyhint="done"></label><label><span id="exerciseLowLabel">Minimum reps</span><input type="number" id="exerciseLow" min="1" max="9999" required inputmode="numeric" enterkeyhint="done"></label><label><span id="exerciseHighLabel">Maximum reps</span><input type="number" id="exerciseHigh" min="1" max="9999" required inputmode="numeric" enterkeyhint="done"></label></div><label id="exerciseScopeLabel">Apply to<select id="exerciseScope"><option value="once">Today's workout only</option><option value="permanent">Today and future workouts</option></select></label><button class="button primary full" id="exerciseSubmit">Add movement</button></form></dialog>
 <dialog id="workoutDayDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="workoutDayTitle">Create workout day</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><form id="workoutDayForm"><label>Workout name<input id="dayName" required maxlength="80" placeholder="e.g. Full body, Push, Leg day"></label><label>Scheduled day<select id="dayWeekday"><option>Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label><p class="log-meta">This is a reusable workout. Exercises saved here stay in this day until you change them.</p><button class="button primary full" id="daySave">Create &amp; add movements</button></form></dialog>
 <dialog id="splitDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2>Suggested splits</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><form id="splitForm"><label>Choose a split<select id="splitSelect"><option value="hybrid">Hybrid · 3 days</option><option value="fullbody">Full body · 3 days</option><option value="ppl">Push / Pull / Legs · 3 days</option><option value="upperlower">Upper / Lower · 4 days</option></select></label><div id="splitPreview"></div><label>Apply to your programme<select id="splitAction"><option value="append">Add days to my existing programme</option><option value="replace">Replace current programme</option></select></label><p class="log-meta">All exercises and targets are editable. Your logged workout history is kept.</p><button class="button primary full">Use this split</button></form></dialog>
-<dialog id="summaryDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2>Session complete.</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><div id="summaryContent"></div><button class="button primary full" data-close>Done</button></dialog><div id="notice" role="status" aria-live="polite"></div>
+<dialog id="summaryDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2>Session complete.</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><div id="summaryContent"></div><button class="button primary full" data-close>Done</button></dialog><dialog id="profileDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="profileTitle">Your training. Your rules.</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><p class="log-meta">Set up deadset around you. These settings stay on this device.</p><form id="profileForm"><label>Training goal<select id="profileGoal"><option value="muscle">Muscle growth</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option><option value="general">General fitness</option></select></label><label>Experience<select id="profileExperience"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label>Training frequency<select id="profileFrequency"><option value="">Not set</option><option value="1">1 day / week</option><option value="2">2 days / week</option><option value="3">3 days / week</option><option value="4">4 days / week</option><option value="5">5 days / week</option><option value="6">6 days / week</option><option value="7">7 days / week</option></select></label><div id="profileSplitWrap"><label>Starting programme<select id="profileSplit"><option value="keep">Build my own</option><option value="hybrid">Hybrid · 3 days</option><option value="fullbody">Full body · 3 days</option><option value="ppl">Push / Pull / Legs · 3 days</option><option value="upperlower">Upper / Lower · 4 days</option></select></label></div><p class="log-meta">Nutrition targets are optional and can be changed anytime.</p><div class="field-grid"><label>Calories (kcal)<input type="number" min="1" max="20000" step="1" inputmode="numeric" id="profileCal" placeholder="Not set"></label><label>Protein (g)<input type="number" min="1" max="1000" step="1" inputmode="numeric" id="profilePro" placeholder="Not set"></label></div><button class="button primary full">Save training profile</button><button type="button" class="text-action" id="skipProfile">Not now</button></form></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
 <script>'use strict';
 const legacyPlans={A:[['Incline dumbbell press','3 × 6–10'],['Pull-ups / assisted pull-ups','3 × 6–10'],['Barbell squat','3 × 6–8'],['Romanian deadlift','3 × 8–10'],['Dumbbell lateral raises','3 × 12–15'],['Hanging knee raises','3 × 10–15']],B:[['Chin-ups','3 × 5–8'],['Dips / assisted dips','3 × 6–10'],['Bulgarian split squat','3 × 8–10 / leg'],['Kettlebell swings','3 × 12–15'],['Push-ups','3 × 10–20'],['Pallof press','3 × 10–12 / side'],['Farmer carries','3 × 30–40 m']],C:[['Leg press','3 × 10–12'],['Seated cable row','3 × 8–12'],['Dumbbell shoulder press','3 × 8–10'],['Hip thrust','3 × 10–12'],['Face pulls','3 × 12–15'],['Plank','3 × 45–60 sec'],['Optional box jumps','3 × 5 (if confident)']]};
 const legacyDayInfo = {
@@ -549,7 +551,9 @@ const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 const icon = (name, extra = '') => `<svg class="ico ${extra}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const escaped = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-const freshState = () => ({ weights: [], sessions: [], foods: {}, habits: {}, notes: '', program: blankProgram(), unfinished: [], resumeDay: null });
+const emptyProfile=()=>({experience:'',frequency:null,cal:null,pro:null,onboarded:false});
+function readProfile(raw,existing){const p=validRecord(raw)?raw:{...emptyProfile(),cal:existing?2800:null,pro:existing?180:null,onboarded:existing};const target=(v,max)=>Number.isFinite(v)&&v>0&&v<=max?v:null;return {experience:['beginner','intermediate','advanced'].includes(p.experience)?p.experience:'',frequency:Number.isInteger(p.frequency)&&p.frequency>=1&&p.frequency<=7?p.frequency:null,cal:target(p.cal,20000),pro:target(p.pro,1000),onboarded:!!p.onboarded};}
+const freshState = () => ({ weights: [], sessions: [], foods: {}, habits: {}, notes: '', program: blankProgram(), unfinished: [], resumeDay: null, profile: emptyProfile() });
 const storageKey = 'deadset_beta_data_v2';
 
 function validRecord(value) {
@@ -559,6 +563,7 @@ function trackerState(raw) {
   if (!validRecord(raw) || !Object.keys(freshState()).some(key => key in raw)) throw Error('Invalid tracker');
   const state = {...freshState(), ...raw, program: raw.program===undefined?legacyProgram():raw.program};
   if(!validProgram(state.program)) throw Error('Invalid programme');
+  state.profile=readProfile(raw.profile,true);
   state.unfinished=Array.isArray(raw.unfinished)?raw.unfinished.filter(d=>validDraft(d,state.program)):[];
   state.resumeDay=state.unfinished.some(d=>d.day===raw.resumeDay)?raw.resumeDay:null;
   if (!Array.isArray(state.weights) || !Array.isArray(state.sessions) ||
@@ -617,8 +622,9 @@ function renderWeek() {
   }
   byId('weekStrip').innerHTML = calendar.join('');
   byId('weekTotal').textContent = total;
-  byId('weekGoal').textContent=' / '+days.length;
-  byId('weeklyRing').style.setProperty('--pct', Math.min(100, total/days.length*100)+'%');
+  const weeklyGoal=data.profile.frequency||days.length;
+  byId('weekGoal').textContent=' / '+weeklyGoal;
+  byId('weeklyRing').style.setProperty('--pct', Math.min(100,total/weeklyGoal*100)+'%');
 }
 function nextDay() {
   const last = [...data.sessions].reverse().find(s => days.includes(s.type));
@@ -637,14 +643,17 @@ function renderHabits() {
 }
 function renderTargets() {
   const food = data.foods[dateKey()] || {};
-  for (const [key, prefix, target] of [['cal','cal',2800], ['pro','pro',180]]) {
+  for (const [key,prefix,target] of [['cal','cal',data.profile.cal],['pro','pro',data.profile.pro]]) {
     const value = Math.max(0, Number(food[key]) || 0);
     byId(prefix+'Display').textContent = number.format(value);
-    byId(prefix+'Bar').style.width = Math.min(100,value/target*100)+'%';
-    byId(prefix+'Meter').setAttribute('aria-valuenow', Math.min(value,target));
-    byId(prefix+'Meter').setAttribute('aria-valuetext', number.format(value)+' of '+number.format(target));
+    byId(prefix+'GoalLabel').textContent=target?'/ '+number.format(target)+(key==='cal'?' kcal':' g'):' · target not set';
+    byId(prefix+'Bar').style.width=(target?Math.min(100,value/target*100):0)+'%';
+    byId(prefix+'Meter').setAttribute('aria-valuemax',target||Math.max(1,value));
+    byId(prefix+'Meter').setAttribute('aria-valuenow',target?Math.min(value,target):value);
+    byId(prefix+'Meter').setAttribute('aria-valuetext',target?number.format(value)+' of '+number.format(target):number.format(value)+' · no target');
   }
 }
+function renderProfile(){const p=data.profile;byId('nutritionTargets').textContent='Daily targets: '+(p.cal?number.format(p.cal)+' kcal':'calories not set')+' · '+(p.pro?number.format(p.pro)+' g protein':'protein not set')+'. Edit in Plan.';byId('profileSummary').textContent=[byId('programGoal').selectedOptions[0]?.textContent||'Training',p.experience||'Experience not set',p.frequency?p.frequency+' days / week':'Frequency not set'].join(' · ');}
 function fillFoodFields() {
   const f = data.foods[dateKey()] || {};
   for (const [id,key] of [['foodCal','cal'],['foodPro','pro'],['foodCarb','carb'],['foodFat','fat'],['homeCal','cal'],['homeProtein','pro']]) byId(id).value=f[key]??'';
@@ -718,7 +727,7 @@ let activeDay = heroDay;
 const drafts = new Map(), sessionPlans = new Map(), draftStarts=new Map();
 function restoreDrafts(){drafts.clear();sessionPlans.clear();draftStarts.clear();for(const d of data.unfinished){sessionPlans.set(d.day,clone(d.exercises));drafts.set(d.day,clone(d.rows));draftStarts.set(d.day,d.started);}}
 function captureDrafts(){return [...draftStarts].filter(([day])=>days.includes(day)&&sessionPlans.has(day)&&drafts.has(day)).map(([day,started])=>({day,started,exercises:clone(sessionPlans.get(day)),rows:clone(drafts.get(day))}));}
-function saveDrafts(day=activeDay,begin=true){if(begin&&!draftStarts.has(day)){draftFor(day);draftStarts.set(day,Date.now());}data.unfinished=captureDrafts();data.resumeDay=data.unfinished.some(d=>d.day===day)?day:data.unfinished.at(-1)?.day||null;const ok=persist();updateDraftStatus(ok);return ok;}
+function saveDrafts(day=activeDay,begin=true){if(begin&&!draftStarts.has(day)){draftFor(day);draftStarts.set(day,Date.now());}data.unfinished=captureDrafts();data.resumeDay=data.unfinished.some(d=>d.day===day)?day:data.unfinished.at(-1)?.day||null;const ok=persist();updateDraftStatus(ok);if(ok){heroDay=data.resumeDay||nextDay();renderHero();}return ok;}
 function updateDraftStatus(ok=true){byId('draftStatus').textContent=!ok?'Not saved · export a backup':draftStarts.has(activeDay)?'Unfinished workout saved on this device.':'Workouts save automatically as you log.';byId('discardDraft').hidden=!draftStarts.has(activeDay);}
 restoreDrafts();
 function workoutPlan(day){if(!sessionPlans.has(day))sessionPlans.set(day,clone(plans[day]));return sessionPlans.get(day);}
@@ -1039,7 +1048,7 @@ function renderAll() {
   byId('date').dateTime=dateKey();
   byId('date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   renderHero(); renderWeek(); renderHabits(); renderTargets(); fillFoodFields();
-  renderHistory(); renderPlan(); renderWorkout(); byId('notes').value=data.notes;
+  renderHistory(); renderPlan(); renderProfile();renderWorkout(); byId('notes').value=data.notes;
 }
 function onForm(id,callback) {
   byId(id).addEventListener('submit',event=>{event.preventDefault();callback();});
@@ -1096,7 +1105,7 @@ function updateProgram(change){
  syncProgram();for(const id of draftStarts.keys())if(!days.includes(id)){draftStarts.delete(id);drafts.delete(id);sessionPlans.delete(id);}
  if(!days.includes(heroDay))heroDay=nextDay();
  if(!days.includes(activeDay))activeDay=heroDay;
- renderPlan();renderHero();renderWeek();renderWorkout();return true;
+ renderPlan();renderProfile();renderHero();renderWeek();renderWorkout();return true;
 }
 const findDay=(p,id)=>p.days.find(d=>d.id===id);
 const newDayId=()=> 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1251,6 +1260,18 @@ byId('planDays').onclick=e=>{
  if(x.dayRemove){if(confirm('Remove from future workouts? Logged history is kept.'))savePlanEdit(x.dayRemove,p=>findDay(p,x.dayRemove).exercises.splice(i,1));return;}
  const id=x.dayMove||x.dayDown;if(id){const j=i+(x.dayMove?-1:1);savePlanEdit(id,p=>{const a=findDay(p,id).exercises;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]];});}
 };
+function isBlankProgramme(){return data.program.days.length===1&&!data.program.days[0].exercises.length&&!data.sessions.length&&!draftStarts.size;}
+function openProfile(first=false){const p=data.profile;byId('profileTitle').textContent=first?'Your training. Your rules.':'Edit training profile';byId('profileGoal').value=data.program.goal;byId('profileExperience').value=p.experience;byId('profileFrequency').value=p.frequency??'';byId('profileCal').value=p.cal??'';byId('profilePro').value=p.pro??'';byId('profileSplit').value='keep';byId('profileSplitWrap').hidden=!isBlankProgramme();byId('profileDialog').showModal();}
+byId('editProfile').onclick=()=>openProfile();
+byId('skipProfile').onclick=()=>{data.profile.onboarded=true;persist();byId('profileDialog').close();};
+onForm('profileForm',()=>{
+ const old=clone(data.profile),previous=clone(data.program);
+ data.profile=readProfile({experience:byId('profileExperience').value,frequency:Number(byId('profileFrequency').value)||null,cal:Number(byId('profileCal').value)||null,pro:Number(byId('profilePro').value)||null,onboarded:true},false);
+ data.program.goal=byId('profileGoal').value;
+ if(isBlankProgramme()&&byId('profileSplit').value!=='keep')data.program.days=makeSplit(byId('profileSplit').value);
+ if(!validProgram(data.program)||!persist()){data.profile=old;data.program=previous;syncProgram();return;}
+ syncProgram();if(!days.includes(activeDay))activeDay=heroDay=nextDay();renderAll();byId('profileDialog').close();notify('Training profile saved.');
+});
 let availableVersion='';
 async function checkVersion(){
  if(!['https:','http:'].includes(location.protocol))return;
@@ -1271,7 +1292,7 @@ function syncDate() {
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) syncDate();});
 setInterval(syncDate,60000);
-renderAll(); showTab(location.hash.slice(1));checkVersion();setInterval(checkVersion,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
+renderAll(); showTab(location.hash.slice(1));if(storageReadable&&!data.profile.onboarded&&isBlankProgramme())openProfile(true);checkVersion();setInterval(checkVersion,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
 if(!storageReadable) notify('Saved data could not be opened. Restore a backup to resume saving.');
 </script>
 </body></html>
