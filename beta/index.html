@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="deadset beta">
 <meta name="application-name" content="deadset beta">
 <title>deadset beta</title>
-<meta name="deadset-version" content="0.3.0">
+<meta name="deadset-version" content="0.3.1">
 <style>:root {
   color-scheme: dark;
   --bg: #101412; --surface: #1b201d; --inset: #141916; --line: #343b35;
@@ -125,6 +125,36 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .file-label:focus-
 }
 .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.summary-metric{padding:12px;background:#252e25;border-radius:12px}.summary-metric strong{display:block;color:var(--lime);font-size:24px}.summary-metric span{font-size:12px;color:var(--muted)}
 #profileForm label{display:block;margin:10px 0} #profileForm select,#profileForm input{width:100%}
+/* Compact workout history and independently scrolling session details. */
+.history-hint{margin:0 0 8px}
+.history-session{appearance:none;width:100%;display:flex;align-items:center;gap:12px;padding:13px 2px;text-align:left;background:transparent;color:var(--text);border:0;border-top:1px solid var(--line);border-radius:0;min-width:0}
+.history-session:first-child{border-top:0}
+.history-session:hover,.history-session:focus-visible{background:#d5f78a09}
+.history-session .history-date-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 48px;min-height:50px;border-radius:10px;background:#252e25;color:var(--lime)}
+.history-date-tile strong{font-size:20px;line-height:1.1}
+.history-date-tile span{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.history-session .history-session-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.history-session-main strong{display:block;font-size:14px;line-height:1.3}
+.history-session-main small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}
+.history-session .ico{flex-shrink:0;color:var(--muted);width:16px;height:16px;transform:rotate(-90deg)}
+#historyDialog{box-sizing:border-box;width:min(500px,calc(100% - 24px));max-height:85vh;max-height:85dvh;padding:0;overflow:hidden}
+#historyDialog[open]{display:flex;flex-direction:column}
+.history-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 18px 12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.history-modal-header>div{min-width:0;overflow-wrap:anywhere}
+.history-modal-header h2{font-size:22px;margin:4px 0}
+.history-modal-header .log-meta{margin:0}
+.history-eyebrow{font-size:10px;letter-spacing:.12em;color:var(--lime);font-weight:700;margin:0}
+.history-modal-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px 16px;flex:1 1 auto}
+.history-detail-stats{color:var(--muted);font-size:12px;margin:0 0 12px}
+.history-exercise{padding:12px;margin:0 0 10px;background:#18201b;border:1px solid var(--line);border-radius:12px}
+.history-exercise h3{font-size:15px;margin:0 0 8px;overflow-wrap:anywhere}
+.history-set{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.history-set-label{color:var(--muted);flex:0 0 40px}
+.history-set-value{flex:1;min-width:0;overflow-wrap:anywhere}
+.history-set-status{font-size:11px;color:var(--muted);flex-shrink:0}
+.history-set-status.done{color:var(--lime)}
+.history-modal-footer{padding:12px 16px 10px;border-top:1px solid var(--line);background:#202722;flex-shrink:0}
+.history-close{display:block;margin:5px auto 0;min-height:40px}
 @media (prefers-reduced-motion: reduce) { .launch-intro { display: none; animation: none; } }
 .mast { border-bottom: 1px solid #282e29; }
 .mast-inner { max-width: 1248px; margin: auto; padding: 18px 42px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
@@ -389,7 +419,7 @@ dialog .section-head { margin-bottom: 14px; }
     <span class="mast-date"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg><time id="date"></time></span>
   </div>
 </header>
-<main><div style="border:1px solid #3e513d;border-radius:14px;padding:10px 14px;margin:0 0 16px;color:#d5f78a;font-size:13px"><b>deadset beta 0.3 · Workout experience</b><br><span style="color:#b4bcb2">Separate test data. Your live logs are unaffected.</span> <a style="color:#d5f78a" href="../">Return to live app</a><div id="versionNotice" hidden><button class="button secondary full" id="updateBeta">New version available · Update safely</button></div></div>
+<main><div style="border:1px solid #3e513d;border-radius:14px;padding:10px 14px;margin:0 0 16px;color:#d5f78a;font-size:13px"><b>deadset beta 0.3.1 · Workout history</b><br><span style="color:#b4bcb2">Separate test data. Your live logs are unaffected.</span> <a style="color:#d5f78a" href="../">Return to live app</a><div id="versionNotice" hidden><button class="button secondary full" id="updateBeta">New version available · Update safely</button></div></div>
   <section class="panel active" id="home" aria-labelledby="home-title">
     <h1 id="home-title">Training overview</h1>
     <div class="overview-grid">
@@ -440,7 +470,7 @@ dialog .section-head { margin-bottom: 14px; }
   <section class="panel" id="progress" aria-labelledby="progress-title" hidden>
     <h1 id="progress-title">Your progress</h1><div class="progress-grid">
       <article class="card"><div class="section-head"><h2>Bodyweight trend</h2><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-trend"></use></svg></span></div><div class="weight-num"><strong id="progressStat">—</strong><span>kg</span></div><div id="progressChart"></div><form id="progressWeightForm" class="inline-form"><label><span class="sr">Weight in kilograms</span><input id="progressWeight" type="number" min="0.1" step="0.1" inputmode="decimal" required placeholder="Weight in kg"></label><button class="button secondary">Log weight</button></form><details class="history-details"><summary>Weigh-in history <svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary><div id="weightHistory"></div></details></article>
-      <article class="card"><div class="section-head"><h2>Training history</h2><span class="tag" id="sessionsStat"></span></div><div id="trainingHistory"></div></article>
+      <article class="card"><div class="section-head"><h2>Training history</h2><span class="tag" id="sessionsStat"></span></div><p class="log-meta history-hint" id="historyHint" hidden>Select a session to see your full workout.</p><div id="trainingHistory"></div></article>
       <article class="card"><h2>Training notes</h2><form id="notesForm"><label class="sr" for="notes">Training notes</label><textarea id="notes" rows="4" placeholder="Recovery, performance, observations…"></textarea><button class="button secondary">Save notes</button></form></article>
       <article class="card"><h2>Backup &amp; restore</h2><p>Beta logs are stored separately. Import a live-app backup to test a copy of your existing programme and history; this cannot overwrite live logs.</p><div class="backup-actions"><button class="button secondary" id="exportData"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Export backup</button><label class="button secondary file-label"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Import backup<input class="file-input" id="importFile" type="file" accept="application/json,.json"></label></div><button class="text-action danger" id="clearData">Clear all data</button></article>
     </div>
@@ -457,6 +487,7 @@ dialog .section-head { margin-bottom: 14px; }
 <dialog id="exerciseDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="exerciseDialogTitle">Add exercise</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><label>Search movements<input type="search" id="exerciseSearch" placeholder="Name, muscle or equipment"></label><label>Muscle group<select id="exerciseFilter"><option>All</option><option>Chest</option><option>Back</option><option>Legs</option><option>Shoulders</option><option>Arms</option><option>Core</option><option>Full body</option><option>Cardio</option><option>Mobility</option></select></label><p id="exerciseResultsCount" class="log-meta"></p><div id="exerciseResults" style="max-height:220px;overflow:auto"></div><button type="button" class="text-action" id="customExercise">+ Create custom movement</button><form id="exerciseForm" hidden><label>Movement name<input id="exerciseName" required maxlength="100"></label><label>Tracking type<select id="exerciseMode"><option value="load">Weight & reps</option><option value="body">Bodyweight reps</option><option value="assist">Assistance kg & reps</option><option value="time">Hold (seconds)</option><option value="distance">Carry (metres & kg)</option><option value="cardio">Cardio (minutes)</option></select></label><div class="field-grid"><label>Sets<input type="number" id="exerciseSets" min="1" max="20" required inputmode="numeric" enterkeyhint="done"></label><label><span id="exerciseLowLabel">Minimum reps</span><input type="number" id="exerciseLow" min="1" max="9999" required inputmode="numeric" enterkeyhint="done"></label><label><span id="exerciseHighLabel">Maximum reps</span><input type="number" id="exerciseHigh" min="1" max="9999" required inputmode="numeric" enterkeyhint="done"></label></div><label id="exerciseScopeLabel">Apply to<select id="exerciseScope"><option value="once">Today's workout only</option><option value="permanent">Today and future workouts</option></select></label><button class="button primary full" id="exerciseSubmit">Add movement</button></form></dialog>
 <dialog id="workoutDayDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="workoutDayTitle">Create workout day</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><form id="workoutDayForm"><label>Workout name<input id="dayName" required maxlength="80" placeholder="e.g. Full body, Push, Leg day"></label><label>Scheduled day<select id="dayWeekday"><option>Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label><p class="log-meta">This is a reusable workout. Exercises saved here stay in this day until you change them.</p><button class="button primary full" id="daySave">Create &amp; add movements</button></form></dialog>
 <dialog id="splitDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2>Suggested splits</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><form id="splitForm"><label>Choose a split<select id="splitSelect"><option value="hybrid">Hybrid · 3 days</option><option value="fullbody">Full body · 3 days</option><option value="ppl">Push / Pull / Legs · 3 days</option><option value="upperlower">Upper / Lower · 4 days</option></select></label><div id="splitPreview"></div><label>Apply to your programme<select id="splitAction"><option value="append">Add days to my existing programme</option><option value="replace">Replace current programme</option></select></label><p class="log-meta">All exercises and targets are editable. Your logged workout history is kept.</p><button class="button primary full">Use this split</button></form></dialog>
+<dialog id="historyDialog" aria-labelledby="historyTitle"><header class="history-modal-header"><div><p class="history-eyebrow">WORKOUT HISTORY</p><h2 id="historyTitle"></h2><p class="log-meta" id="historyDate"></p></div><button type="button" class="icon-btn" data-close aria-label="Close workout details">×</button></header><div class="history-modal-scroll" id="historyDetailContent" tabindex="0" role="region" aria-label="Recorded exercises and sets"></div><footer class="history-modal-footer"><button type="button" class="button primary full" id="historySummary">View session summary</button><button type="button" class="text-action history-close" data-close>Close</button></footer></dialog>
 <dialog id="summaryDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2>Session complete.</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><div id="summaryContent"></div><button class="button primary full" data-close>Done</button></dialog><dialog id="profileDialog" style="max-height:85dvh;overflow:auto"><div class="section-head"><h2 id="profileTitle">Your training. Your rules.</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><p class="log-meta">Set up deadset around you. These settings stay on this device.</p><form id="profileForm"><label>Training goal<select id="profileGoal"><option value="muscle">Muscle growth</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option><option value="general">General fitness</option></select></label><label>Experience<select id="profileExperience"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label>Training frequency<select id="profileFrequency"><option value="">Not set</option><option value="1">1 day / week</option><option value="2">2 days / week</option><option value="3">3 days / week</option><option value="4">4 days / week</option><option value="5">5 days / week</option><option value="6">6 days / week</option><option value="7">7 days / week</option></select></label><div id="profileSplitWrap"><label>Starting programme<select id="profileSplit"><option value="keep">Build my own</option><option value="hybrid">Hybrid · 3 days</option><option value="fullbody">Full body · 3 days</option><option value="ppl">Push / Pull / Legs · 3 days</option><option value="upperlower">Upper / Lower · 4 days</option></select></label></div><p class="log-meta">Nutrition targets are optional and can be changed anytime.</p><div class="field-grid"><label>Calories (kcal)<input type="number" min="1" max="20000" step="1" inputmode="numeric" id="profileCal" placeholder="Not set"></label><label>Protein (g)<input type="number" min="1" max="1000" step="1" inputmode="numeric" id="profilePro" placeholder="Not set"></label></div><button class="button primary full">Save training profile</button><button type="button" class="text-action" id="skipProfile">Not now</button></form></dialog>
 <div id="notice" role="status" aria-live="polite"></div>
 <script>'use strict';
@@ -698,12 +729,40 @@ function renderHistory() {
   byId('homeWeightChart').innerHTML=weightChart(true); byId('progressChart').innerHTML=weightChart(false);
   byId('weightHistory').innerHTML=[...data.weights].reverse().map(w=>`<div class="history-line"><span>${escaped(shortDate(w.d,true))}</span><b>${escaped(w.w)} kg</b></div>`).join('') || '<p class="empty">No weigh-ins yet.</p>';
   byId('sessionsStat').textContent=data.sessions.length+' '+(data.sessions.length===1?'session':'sessions');
-  byId('trainingHistory').innerHTML=[...data.sessions].reverse().map(s=>{
-    const logged=s.details.filter(d=>setsOf(d).length);
-    const details=logged.map(d=>`<li><b>${escaped(d.name)}</b>${setsOf(d).map((set,i)=>`<span>Set ${i+1} · ${escaped(showSet(set,d.mode||exerciseMode(d.name,'3 × 8–12')))}</span>`).join('')}</li>`).join('');
-    return `<details class="history-entry"><summary><span>${escaped(s.title||'Day '+s.type)} · ${escaped(shortDate(s.date,true))}<small class="log-meta" style="display:block">${logged.length} of ${s.details.length} exercises logged</small></span>${icon('chevron','turn')}</summary>${details?'<ul class="info-list">'+details+'</ul>':'<p class="empty">No sets recorded.</p>'}<button class="text-action" data-summary="${data.sessions.indexOf(s)}">View session summary</button></details>`;
-  }).join('') || '<p class="empty">Your saved sessions will appear here.</p>';
+  byId('historyHint').hidden=!data.sessions.length;
+  byId('trainingHistory').innerHTML=historyListMarkup(data.sessions);
 }
+function historyTitleFor(s){return s.title||('Day '+(s.type||'—'));}
+function historyListMarkup(sessions){
+ return sessions.map((s,index)=>({s,index})).reverse().map(({s,index})=>{
+  const logged=s.details.filter(d=>setsOf(d).length);
+  const sets=logged.reduce((n,d)=>n+setsOf(d).length,0);
+  const date=new Date(s.date+'T12:00:00'),valid=!Number.isNaN(+date);
+  const day=valid?date.getDate():'—',month=valid?date.toLocaleDateString('en-GB',{month:'short'}):'';
+  return `<button type="button" class="history-session" data-history-session="${index}" aria-label="View ${escaped(historyTitleFor(s))}, ${escaped(shortDate(s.date,true))}, ${sets} recorded sets"><span class="history-date-tile" aria-hidden="true"><strong>${day}</strong><span>${escaped(month)}</span></span><span class="history-session-main"><strong>${escaped(historyTitleFor(s))}</strong><small>${escaped(shortDate(s.date,true))} · ${logged.length} exercise${logged.length===1?'':'s'} · ${sets} set${sets===1?'':'s'}</small></span>${icon('chevron')}</button>`;
+ }).join('')||'<p class="empty">Your saved sessions will appear here.</p>';
+}
+function historyDetailMarkup(s){
+ const logged=s.details.filter(d=>setsOf(d).length),sets=logged.reduce((n,d)=>n+setsOf(d).length,0);
+ const duration=Number.isFinite(s.durationSeconds)?' · '+Math.floor(s.durationSeconds/60)+'m '+s.durationSeconds%60+'s':'';
+ const stats=`<p class="history-detail-stats">${logged.length} of ${s.details.length} exercises logged · ${sets} recorded sets${escaped(duration)}</p>`;
+ return stats+(logged.map(d=>{
+  const mode=d.mode||exerciseMode(d.name,'3 × 8–12');
+  const rows=setsOf(d).map((set,i)=>`<div class="history-set"><span class="history-set-label">Set ${i+1}</span><span class="history-set-value">${escaped(showSet(set,mode).replace(/ ✓$/,''))}</span><span class="history-set-status ${set.done?'done':''}">${set.done?'✓ Done':'Not checked'}</span></div>`).join('');
+  return `<article class="history-exercise"><h3>${escaped(d.name)}</h3>${rows}</article>`;
+ }).join('')||'<p class="empty">No sets recorded for this workout.</p>');
+}
+let historySessionIndex=null;
+function openHistorySession(index){
+ const session=data.sessions[index];if(!session)return;
+ historySessionIndex=index;
+ byId('historyTitle').textContent=historyTitleFor(session);
+ byId('historyDate').textContent=shortDate(session.date,true);
+ byId('historyDetailContent').innerHTML=historyDetailMarkup(session);
+ byId('historyDialog').showModal();
+ byId('historyDetailContent').scrollTop=0;
+}
+
 function addWeight(id) {
   const input=byId(id);
   const w=Number(input.value);
@@ -1076,7 +1135,9 @@ byId('habits').addEventListener('change',e=>{
 byId('resetHabits').onclick=()=>{data.habits[dateKey()]=[];persist();renderHabits();};
 byId('sessionSelect').onchange=e=>{activeDay=e.target.value;renderWorkout();saveDrafts(activeDay,false);};
 byId('discardDraft').onclick=()=>{if(!confirm('Discard this unfinished workout? Completed history stays.'))return;drafts.delete(activeDay);sessionPlans.delete(activeDay);draftStarts.delete(activeDay);saveDrafts(activeDay,false);renderWorkout();renderHero();};
-byId('trainingHistory').onclick=e=>{const b=e.target.closest('[data-summary]');if(b)showSummary(data.sessions[Number(b.dataset.summary)]);};
+byId('trainingHistory').onclick=e=>{const b=e.target.closest('[data-history-session]');if(b)openHistorySession(Number(b.dataset.historySession));};
+byId('historySummary').onclick=()=>{const session=data.sessions[historySessionIndex];if(session)showSummary(session);};
+byId('historyDialog').addEventListener('close',()=>{historySessionIndex=null;});
 byId('workout').addEventListener('input',e=>{
   const input=e.target.closest('[data-field]');
   if(!input) return;
